@@ -28,7 +28,15 @@ Les conventions de code propres à The Awards for Groups vivent dans `project-sp
 ## Build, test, lint
 Le code est dans `..` (chemin relatif au dossier de docs ; `.` = même dossier).
 
-À remplir après le scaffolding SvelteKit (issue de mise en place) : commandes de build, test, lint, lancement Docker, et pièges d'environnement.
+Commandes (racine du dépôt) :
+- `npm run dev` : serveur de dev. `npm run build` : build adapter-node dans `build/`.
+- `npm test` : vitest (tests `src/**/*.spec.ts`). `npm run lint` : prettier + eslint. `npm run check` : svelte-check.
+- Docker : `cp .env.example .env`, puis `docker compose up -d --build`. Port 3000 lié à 127.0.0.1, volume `awards-data:/data` (base + photos).
+
+Pièges :
+- Messages i18n dans `messages/<langue>.json` ; `src/lib/paraglide/` est généré, ne pas éditer ni commiter.
+- Une migration ne contient ni `BEGIN` ni `COMMIT` : `migrate()` enveloppe chaque fichier dans une transaction.
+- Session cloud : le démon Docker n'est pas lancé (`dockerd &`), et `docker build` n'a pas accès au réseau sans proxy ni CA. Build de vérification : `Dockerfile` dérivé qui copie `/root/.ccr/ca-bundle.crt` dans l'étape build, avec `--network host` et les build-args `HTTP(S)_PROXY`. Ne jamais commiter ce dérivé.
 
 ## Git, branches et migrations
 - Commits : Claude commite et pousse sur la branche de développement de la session ; chaque commit cite l'issue (`#N`) ; jamais de PR sans demande explicite
