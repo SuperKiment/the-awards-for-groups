@@ -20,6 +20,9 @@ COPY --from=build /app/build ./build
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./
 COPY --from=build /app/migrations ./migrations
+# CLI create-admin : tourne avec node seul, donc copie le script et les deux modules JS qu'il importe
+COPY --from=build /app/scripts ./scripts
+COPY --from=build /app/src/lib/server/migrate.js /app/src/lib/server/password.js ./src/lib/server/
 RUN mkdir /data && chown node:node /data
 VOLUME /data
 USER node

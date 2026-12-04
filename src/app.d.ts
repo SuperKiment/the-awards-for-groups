@@ -3,7 +3,10 @@
 declare global {
 	namespace App {
 		// interface Error {}
-		// interface Locals {}
+		interface Locals {
+			/** Admin connecté, null sinon. Renseigné par le handle d'auth de hooks.server.ts. */
+			admin: { id: number; email: string } | null;
+		}
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}

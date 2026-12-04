@@ -6,3 +6,4 @@
 - 2026-12-04 : décisions produit consignées dans [spec-produit.md](project-specific-docs/spec-produit.md). Stack SvelteKit + SQLite + Docker.
 - 2026-12-04 : nominations ouvertes le 08/12 (09 au plus tard). Finalistes = top N proposés, ajustés par l'admin. Propositions invisibles des invités. Voir #4.
 - 2026-12-04 : socle clos (#1). SvelteKit + Paraglide sans préfixe d'URL, SQLite + migrations, Docker. Vérifier : `npm test`, `docker compose up`.
+- 2026-12-04 : admin clos (#2). Schéma complet (0002), scrypt, sessions cookie, CLI `node scripts/create-admin.js`, invitations 48 h. Vérifier : `/login`, `/admin`.

@@ -1,32 +1,9 @@
-import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 import Database from 'better-sqlite3';
+import { migrate } from './migrate.js';
 
-/** Applique les migrations `NNNN_<slug>.sql` non encore jouées, une transaction chacune. */
-export function migrate(database: Database.Database, dir: string): void {
-	database.exec(
-		'CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT)'
-	);
-	const applied = new Set(
-		database.prepare('SELECT version FROM schema_migrations').pluck().all() as string[]
-	);
-	const insert = database.prepare(
-		"INSERT INTO schema_migrations (version, applied_at) VALUES (?, datetime('now'))"
-	);
-	const files = readdirSync(dir)
-		.filter((file) => file.endsWith('.sql'))
-		.sort();
-
-	for (const file of files) {
-		const version = basename(file, '.sql');
-		if (applied.has(version)) continue;
-		const sql = readFileSync(join(dir, file), 'utf8');
-		database.transaction(() => {
-			database.exec(sql);
-			insert.run(version);
-		})();
-	}
-}
+export { migrate };
 
 let instance: Database.Database | undefined;
 
