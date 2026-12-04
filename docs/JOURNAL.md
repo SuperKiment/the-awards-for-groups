@@ -1,0 +1,6 @@
+# JOURNAL
+
+<!-- Écrit par l'orchestrateur seulement. Une ligne par tâche close ou décision transverse : quoi vérifier et où, lien vers l'issue. Les décisions listées ici ne sont pas redemandées. Au-delà de 50 lignes, fusionne les lignes regroupables. -->
+
+- 2026-12-04 : kit de méthode installé (docs/, .claude/, skills Superpowers en copie locale). Suivi par issues GitHub au lieu de current-task/old-tasks.
+- 2026-12-04 : décisions produit consignées dans [spec-produit.md](project-specific-docs/spec-produit.md). Stack SvelteKit + SQLite + Docker.
