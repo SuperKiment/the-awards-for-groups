@@ -4,7 +4,7 @@ Source : échanges avec le chef de projet du 2026-12-04. Les points « à tranch
 
 ## Contexte
 - Soirée d'entreprise le 2026-12-11 au soir, ~65 personnes, presque toutes avec un téléphone.
-- Livraison attendue le 2026-12-07.
+- Livraison attendue le 2026-12-07. Ouverture des nominations le 2026-12-08 (au plus tard le 09).
 - Hébergement : VPS OVH (8 Go RAM, 256 Go disque), Docker. Domaine et reverse proxy : à confirmer.
 
 ## Rôles
@@ -31,7 +31,8 @@ stateDiagram-v2
 - L'admin définit les catégories (6 prévues) avant d'ouvrir les nominations.
 - Un invité propose un nominé par catégorie : nom, photo optionnelle (prise ou choisie sur le téléphone).
 - Photos redimensionnées côté serveur, stockées sur disque.
-- L'admin modère et retient 4 à 6 finalistes par catégorie. Règle de sélection : à trancher.
+- Les propositions ne sont pas visibles des autres invités.
+- Finalistes : les N noms les plus proposés par catégorie (N entre 4 et 6), présélectionnés automatiquement ; l'admin ajuste (retire, ajoute, masque) avant d'ouvrir le vote.
 
 ## Vote
 - Identification par jeton d'appareil (cookie). Risque accepté : un invité peut revoter en navigation privée ou depuis un autre appareil.
