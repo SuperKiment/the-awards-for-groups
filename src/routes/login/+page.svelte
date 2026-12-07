@@ -7,7 +7,7 @@
 
 <main>
 	<h1>{m.login_title()}</h1>
-	<form method="POST" class="card">
+	<form method="POST">
 		<label>
 			{m.login_email()}
 			<input type="email" name="email" value={form?.email ?? ''} autocomplete="username" required />
@@ -24,3 +24,28 @@
 		<button>{m.login_submit()}</button>
 	</form>
 </main>
+
+<style>
+	main {
+		max-width: 24rem;
+		margin: 0 auto;
+		padding: 1rem;
+	}
+	form,
+	label {
+		display: grid;
+		gap: 0.5rem;
+	}
+	form {
+		gap: 1rem;
+	}
+	input,
+	button {
+		font: inherit;
+		padding: 0.6rem;
+	}
+	[role='alert'] {
+		color: #b00020;
+		margin: 0;
+	}
+</style>

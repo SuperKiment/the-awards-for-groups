@@ -25,7 +25,7 @@
 	};
 </script>
 
-<main class="wide">
+<main>
 	<a href={resolve('/admin/events/[id]', { id: String(data.event.id) })}>{data.event.name}</a>
 	<h1>{m.admin_nominees_title()}</h1>
 
@@ -41,32 +41,29 @@
 			action="?/preselect"
 			onsubmit={confirmSubmit(m.admin_nominees_preselect_confirm())}
 		>
-			<button class="secondary">
-				{m.admin_nominees_preselect()} ({data.event.finalistsCount})
-			</button>
+			<button>{m.admin_nominees_preselect()} ({data.event.finalistsCount})</button>
 		</form>
 	{/if}
 
 	{#each data.categories as category (category.id)}
-		<section class="card">
+		<section>
 			<h2>{category.title}</h2>
 			{#if category.nominees.length === 0}
 				<p>{m.admin_nominees_empty()}</p>
 			{/if}
-			<ul class="list">
+			<ul>
 				{#each category.nominees as nominee (nominee.id)}
 					<li class:muted={nominee.hidden}>
 						<div class="head">
 							{#if nominee.photo}
 								<img
-									class="avatar"
 									src={photoUrl(nominee.photo)}
 									alt={m.admin_nominee_photo_alt({ name: nominee.name })}
 								/>
 							{/if}
 							<div>
 								<strong>{nominee.name}</strong>
-								<div class="muted-text">{m.admin_nominee_count({ count: nominee.count })}</div>
+								<div>{m.admin_nominee_count({ count: nominee.count })}</div>
 								<div>
 									{#if nominee.isFinalist}<span class="badge">
 											{m.admin_nominee_finalist()}
@@ -80,7 +77,7 @@
 								<form method="POST" action="?/setFinalist" use:enhance>
 									<input type="hidden" name="id" value={nominee.id} />
 									<input type="hidden" name="value" value={nominee.isFinalist ? 0 : 1} />
-									<button class="secondary">
+									<button>
 										{nominee.isFinalist
 											? m.admin_nominee_finalist_remove()
 											: m.admin_nominee_finalist_add()}
@@ -89,7 +86,7 @@
 								<form method="POST" action="?/setHidden" use:enhance>
 									<input type="hidden" name="id" value={nominee.id} />
 									<input type="hidden" name="value" value={nominee.hidden ? 0 : 1} />
-									<button class="secondary">
+									<button>
 										{nominee.hidden ? m.admin_nominee_show() : m.admin_nominee_hide()}
 									</button>
 								</form>
@@ -108,7 +105,7 @@
 											<option value={other.id}>{other.name}</option>
 										{/each}
 									</select>
-									<button class="secondary">{m.admin_nominee_merge_submit()}</button>
+									<button>{m.admin_nominee_merge_submit()}</button>
 								</form>
 							{/if}
 							{#if nominee.photos.length > 1}
@@ -117,7 +114,7 @@
 										<form method="POST" action="?/setPhoto">
 											<input type="hidden" name="id" value={nominee.id} />
 											<input type="hidden" name="photo" value={file} />
-											<button class="photo secondary" disabled={file === nominee.photo}>
+											<button class="photo" disabled={file === nominee.photo}>
 												<img src={photoUrl(file)} alt={m.admin_nominee_photo_choose()} />
 											</button>
 										</form>
@@ -155,6 +152,38 @@
 </main>
 
 <style>
+	main {
+		max-width: 32rem;
+		margin: 0 auto;
+		padding: 1rem;
+	}
+	section {
+		margin-top: 2rem;
+		display: grid;
+		gap: 0.75rem;
+	}
+	h2 {
+		margin: 0;
+	}
+	form,
+	label {
+		display: grid;
+		gap: 0.5rem;
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		gap: 0.5rem;
+	}
+	li {
+		display: grid;
+		gap: 0.5rem;
+		padding: 0.6rem;
+		border: 1px solid #ccc;
+		border-radius: 0.4rem;
+	}
 	.muted {
 		opacity: 0.6;
 	}
@@ -166,25 +195,39 @@
 	.head img {
 		width: 4rem;
 		height: 4rem;
+		object-fit: cover;
+		border-radius: 0.3rem;
+	}
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.badge {
+		display: inline-block;
+		margin-right: 0.3rem;
+		padding: 0.1rem 0.4rem;
+		border: 1px solid #888;
+		border-radius: 0.8rem;
+		font-size: 0.8rem;
 	}
 	.photo {
 		padding: 0.2rem;
-		border-radius: 50%;
 	}
 	.photo img {
-		width: 2.5rem;
-		height: 2.5rem;
+		width: 3rem;
+		height: 3rem;
+		object-fit: cover;
 		display: block;
-		border: 0;
-		box-shadow: none;
 	}
-	.photo:disabled {
-		opacity: 1;
-		background: rgb(212 175 55 / 0.25);
+	input,
+	select,
+	button {
+		font: inherit;
+		padding: 0.6rem;
 	}
-	select {
-		flex: 1;
-		width: auto;
-		min-width: 0;
+	[role='alert'] {
+		color: #b00020;
+		margin: 0;
 	}
 </style>
