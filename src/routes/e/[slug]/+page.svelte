@@ -4,6 +4,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeNames } from '#lib/locale-names.js';
 	import { getLocale, locales, setLocale } from '#lib/paraglide/runtime.js';
+	import Mascot from '#lib/components/Mascot.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -40,24 +41,27 @@
 		closed: () => m.event_phase_closed(),
 		reveal: () => m.event_phase_closed()
 	};
+
+	// Une couleur d'aplat par catégorie ; tone-1 reste à l'en-tête.
+	const tone = (i: number) => `tone-${(i % 4) + 2}`;
 </script>
 
 <main>
-	<header>
-		<h1>{data.name}</h1>
-		<p class="phase">{phaseMessages[data.phase]()}</p>
+	<header class="block tone-1 hero">
+		<p class="chip">{phaseMessages[data.phase]()}</p>
+		<h1 class="display">{data.name}</h1>
+		<Mascot pose="peek" class="peek" />
 	</header>
 
 	{#if data.phase === 'nominations'}
-		<p class="intro">{m.nominations_intro()}</p>
-		{#each data.categories as category (category.id)}
-			<section class="card">
-				<h2>{category.title}</h2>
+		<p class="wrap intro">{m.nominations_intro()}</p>
+		{#each data.categories as category, i (category.id)}
+			<section class="block {tone(i)}">
+				<h2 class="display medium">{category.title}</h2>
 				{#if category.proposal}
-					<p class="mine">
+					<p class="mine card">
 						{#if category.proposal.photoUrl}
 							<img
-								class="avatar"
 								src={category.proposal.photoUrl}
 								alt={m.nominations_photo_alt({ name: category.proposal.name })}
 							/>
@@ -69,6 +73,7 @@
 					method="POST"
 					action="?/propose"
 					enctype="multipart/form-data"
+					class="panel"
 					use:enhance={resizePhotoOnSubmit}
 				>
 					<input type="hidden" name="category" value={category.id} />
@@ -85,26 +90,30 @@
 						{m.nominations_photo()}
 						<input type="file" name="photo" accept="image/*" />
 					</label>
-					<button>{category.proposal ? m.nominations_change() : m.nominations_submit()}</button>
+					<button class="primary">
+						{category.proposal ? m.nominations_change() : m.nominations_submit()}
+					</button>
 					{#if form?.categoryId === category.id}
 						{#if form.error}
 							<p role="alert">{errors[form.error]()}</p>
 						{:else if form.saved}
-							<p class="msg success">{m.nominations_saved()}</p>
+							<p class="success">{m.nominations_saved()}</p>
 						{/if}
 					{/if}
 				</form>
 			</section>
 		{/each}
 	{:else if data.phase === 'voting'}
-		<p class="intro">{m.vote_intro()}</p>
-		{#if data.voteDeadline}
-			<p class="deadline warning msg">{m.vote_deadline({ deadline: data.voteDeadline })}</p>
-		{/if}
+		<div class="wrap intro">
+			<p>{m.vote_intro()}</p>
+			{#if data.voteDeadline}
+				<p class="chip">{m.vote_deadline({ deadline: data.voteDeadline })}</p>
+			{/if}
+		</div>
 		<form method="POST" action="?/vote" use:enhance class="ballot">
-			{#each data.ballot as category (category.id)}
-				<fieldset>
-					<legend>{category.title}</legend>
+			{#each data.ballot as category, i (category.id)}
+				<fieldset class="block {tone(i)}">
+					<legend class="display medium">{category.title}</legend>
 					{#each category.finalists as finalist (finalist.id)}
 						<label class="choice">
 							<input
@@ -113,39 +122,41 @@
 								value={finalist.id}
 								checked={category.choice?.id === finalist.id}
 							/>
-							<span class="choice-body">
+							<span class="card">
 								{#if finalist.photoUrl}
-									<img class="avatar" src={finalist.photoUrl} alt="" />
+									<img src={finalist.photoUrl} alt="" />
 								{:else}
 									<span class="initials" aria-hidden="true">{initials(finalist.name)}</span>
 								{/if}
-								<span class="choice-name">{finalist.name}</span>
+								<span class="card-name">{finalist.name}</span>
 							</span>
 						</label>
 					{/each}
 				</fieldset>
 			{/each}
-			<button class="submit">{hasVoted ? m.vote_change() : m.vote_submit()}</button>
-			{#if form?.voteError}
-				<p role="alert">
-					{#if form.voteError === 'missing'}
-						{m.vote_error_missing({ categories: form.missing?.join(', ') ?? '' })}
-					{:else}
-						{voteErrors[form.voteError]()}
-					{/if}
-				</p>
-			{:else if form?.voted}
-				<p role="status">{m.vote_saved()}</p>
-			{/if}
+			<div class="wrap submit">
+				<button class="primary">{hasVoted ? m.vote_change() : m.vote_submit()}</button>
+				{#if form?.voteError}
+					<p role="alert">
+						{#if form.voteError === 'missing'}
+							{m.vote_error_missing({ categories: form.missing?.join(', ') ?? '' })}
+						{:else}
+							{voteErrors[form.voteError]()}
+						{/if}
+					</p>
+				{:else if form?.voted}
+					<p role="status" class="success">{m.vote_saved()}</p>
+				{/if}
+			</div>
 		</form>
 	{:else if data.phase === 'closed' || data.phase === 'reveal'}
-		{#each data.ballot as category (category.id)}
-			<section class="card">
-				<h2>{category.title}</h2>
-				<p class="mine">
+		{#each data.ballot as category, i (category.id)}
+			<section class="block {tone(i)}">
+				<h2 class="display medium">{category.title}</h2>
+				<p class="mine card">
 					{#if category.choice}
 						{#if category.choice.photoUrl}
-							<img class="avatar" src={category.choice.photoUrl} alt="" />
+							<img src={category.choice.photoUrl} alt="" />
 						{/if}
 						{m.vote_your_choice({ name: category.choice.name })}
 					{:else}
@@ -156,144 +167,151 @@
 		{/each}
 	{/if}
 
-	<section class="card share">
-		<h2>{m.event_share()}</h2>
+	<section class="wrap share">
+		<h2 class="display medium">{m.event_share()}</h2>
 		<div class="qr">
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG généré côté serveur -->
 			{@html data.qrSvg}
 		</div>
+		<nav class="pills" aria-label={m.event_language()}>
+			{#each locales as locale (locale)}
+				<button aria-pressed={locale === getLocale()} onclick={() => setLocale(locale)}>
+					{localeNames[locale]}
+				</button>
+			{/each}
+		</nav>
 	</section>
-
-	<nav aria-label={m.event_language()}>
-		{#each locales as locale (locale)}
-			<button class="pill" aria-pressed={locale === getLocale()} onclick={() => setLocale(locale)}>
-				{localeNames[locale]}
-			</button>
-		{/each}
-	</nav>
 </main>
 
 <style>
-	header,
-	.share {
-		text-align: center;
-	}
-	.phase {
-		margin-top: 0.5rem;
-		color: var(--muted);
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		font-size: 0.85rem;
-	}
 	.intro {
-		text-align: center;
-		color: var(--muted);
+		display: grid;
+		gap: 0.75rem;
+		font-size: 1.05rem;
 	}
-	.deadline {
-		text-align: center;
-		font-weight: 600;
+	.block {
+		display: grid;
+		gap: 1.25rem;
 	}
 	.mine {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
+		padding: 0.75rem;
+		font-weight: 700;
 	}
 	.mine img {
 		width: 3.5rem;
 		height: 3.5rem;
+		object-fit: cover;
+		border: var(--line);
+		border-radius: 0.6rem;
 	}
-	.ballot {
-		gap: var(--space);
+	/* Fieldset en aplat : la légende flotte pour se comporter comme un titre. */
+	fieldset.block {
+		gap: 0.9rem;
+		border-radius: 0;
+		box-shadow: none;
+		border-bottom: var(--line);
+	}
+	legend.display {
+		float: left;
+		width: 100%;
+		padding: 0;
+		margin-bottom: 0.4rem;
+		font-family: var(--display);
+		letter-spacing: 0.01em;
 	}
 	.choice {
 		position: relative;
-		gap: 0;
-		color: var(--text);
-		font-size: 1rem;
+		display: block;
+		font: inherit;
+		text-transform: none;
+		letter-spacing: normal;
 	}
 	/* Radio masqué visuellement mais focalisable ; la carte entière est la zone de tap. */
 	.choice input {
 		position: absolute;
-		opacity: 0;
 		inset: 0;
 		width: 100%;
 		height: 100%;
 		margin: 0;
+		opacity: 0;
 		cursor: pointer;
 	}
-	.choice-body {
+	.choice .card {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		min-height: 4.5rem;
-		padding: 0.5rem 0.75rem;
-		background: var(--bg-1);
-		border: 2px solid var(--border);
-		border-radius: var(--radius);
+		gap: 0.9rem;
+		min-height: 5rem;
+		padding: 0.6rem 3.2rem 0.6rem 0.6rem;
+		position: relative;
 		transition:
-			border-color 0.15s,
-			background-color 0.15s;
+			transform 0.08s,
+			box-shadow 0.08s;
 	}
-	.choice input:checked + .choice-body {
-		border-color: var(--gold-hover);
-		background: rgb(212 175 55 / 0.22);
-		box-shadow: 0 0 1rem rgb(212 175 55 / 0.3);
+	.choice input:checked + .card {
+		background: var(--accent);
+		transform: translate(2px, 2px);
+		box-shadow: 2px 2px 0 var(--ink);
 	}
-	.choice input:checked + .choice-body::after {
+	.choice input:checked + .card::after {
 		content: '✓';
-		margin-left: auto;
-		color: var(--gold-hover);
-		font-size: 1.4rem;
-		font-weight: 700;
+		position: absolute;
+		right: 0.8rem;
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		font: 900 1.2rem/1 var(--sans);
+		color: var(--cream);
+		background: var(--ink);
+		border-radius: 50%;
 	}
-	.choice input:focus-visible + .choice-body {
-		box-shadow: var(--focus);
+	.choice input:focus-visible + .card {
+		outline: 3px solid var(--cream);
+		outline-offset: 2px;
+		box-shadow: 0 0 0 8px var(--ink);
 	}
 	.choice img,
 	.initials {
-		width: 3.5rem;
-		height: 3.5rem;
+		flex: none;
+		width: 3.75rem;
+		height: 3.75rem;
+		border: var(--line);
+		border-radius: 0.6rem;
+	}
+	.choice img {
+		object-fit: cover;
 	}
 	.initials {
-		flex: none;
 		display: grid;
 		place-items: center;
-		border-radius: 50%;
-		border: 2px solid var(--border);
-		background: var(--surface-2);
-		color: var(--gold);
-		font-family: var(--serif);
-		font-weight: 700;
+		font: 1.4rem var(--display);
+		background: var(--white);
 	}
-	.choice input:checked + .choice-body .initials {
-		border-color: var(--gold);
-	}
-	.choice-name {
-		font-size: 1.1rem;
+	.card-name {
+		font: 1.5rem/1 var(--display);
+		text-transform: uppercase;
 		overflow-wrap: anywhere;
 	}
 	.submit {
-		margin-top: 0.5rem;
-		min-height: 3.25rem;
+		display: grid;
+		gap: 0.9rem;
+	}
+	.submit button {
+		width: 100%;
+		min-height: 3.6rem;
 		font-size: 1.1rem;
 	}
-	nav {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 0.5rem;
-		margin-top: 0.5rem;
+	.share {
+		display: grid;
+		justify-items: center;
+		gap: 1.5rem;
+		padding-block: 2.5rem 3rem;
+		text-align: center;
 	}
-	.pill {
-		padding: 0.25rem 1rem;
-		font-size: 0.9rem;
-		font-weight: 600;
-		border-radius: 999px;
-		color: var(--gold-hover);
-		background: transparent;
-	}
-	.pill[aria-pressed='true'] {
-		color: var(--gold-ink);
-		background: var(--gold);
+	.share h2 {
+		font-size: clamp(2.4rem, 11vw, 4.5rem);
 	}
 </style>
