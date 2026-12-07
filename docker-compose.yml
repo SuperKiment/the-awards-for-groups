@@ -1,0 +1,25 @@
+# Production : derrière le Caddy du projet marches-publics-api, joint via son réseau Docker.
+services:
+  app:
+    build: .
+    volumes:
+      - awards-data:/data
+    environment:
+      ORIGIN: ${ORIGIN:?ORIGIN manquant, voir .env.example}
+      # IP réelle du client transmise par Caddy (rate limit du login)
+      ADDRESS_HEADER: X-Forwarded-For
+      XFF_DEPTH: 1
+      # Photos jusqu'à 3 Mo + champs du formulaire
+      BODY_SIZE_LIMIT: 4M
+    networks:
+      proxy:
+        aliases: [awards]
+    restart: unless-stopped
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-marches-publics-api_default}
+
+volumes:
+  awards-data:
