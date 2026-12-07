@@ -1,8 +1,7 @@
 import { randomBytes } from 'node:crypto';
-import { rmSync } from 'node:fs';
-import { join } from 'node:path';
 import Database from 'better-sqlite3';
 import { db } from './db';
+import { removeEventPhotos } from './photos';
 
 export const PHASES = ['draft', 'nominations', 'voting', 'closed', 'reveal'] as const;
 export type Phase = (typeof PHASES)[number];
@@ -76,11 +75,10 @@ export function updateEvent(
 
 /** Supprime l'événement (cascade SQL) et son dossier de photos. */
 export function deleteEvent(id: number, database: Handle = db()): void {
+	const event = getEvent(id, database);
 	database.prepare('DELETE FROM events WHERE id = ?').run(id);
-	rmSync(join(process.env.UPLOADS_DIR ?? 'data/uploads', String(id)), {
-		recursive: true,
-		force: true
-	});
+	// Dossier nommé d'après le slug : les ids peuvent être réutilisés après suppression.
+	if (event) removeEventPhotos(event.slug);
 }
 
 /** Phase vue par les invités : le vote est clos dès que l'échéance est passée. */
@@ -94,12 +92,23 @@ export function effectivePhase(
 	return event.phase;
 }
 
+/** Vrai si une catégorie a moins de 2 finalistes non masqués : pas de vote possible. */
+const hasThinCategory = (eventId: number, database: Handle) =>
+	!!database
+		.prepare(
+			`SELECT 1 FROM categories c WHERE c.event_id = ? AND
+			 (SELECT COUNT(*) FROM nominees WHERE category_id = c.id AND is_finalist = 1 AND hidden = 0) < 2`
+		)
+		.get(eventId);
+
 /** Avance ou recule d'une seule phase ; on ne quitte pas le brouillon sans catégorie. */
 export function setPhase(
 	eventId: number,
 	phase: Phase,
 	database: Handle = db()
-): { ok: true } | Failure<'not_found' | 'invalid_transition' | 'no_categories'> {
+):
+	| { ok: true }
+	| Failure<'not_found' | 'invalid_transition' | 'no_categories' | 'not_enough_finalists'> {
 	const event = getEvent(eventId, database);
 	if (!event) return { ok: false, reason: 'not_found' };
 	if (Math.abs(PHASES.indexOf(phase) - PHASES.indexOf(event.phase)) !== 1) {
@@ -107,6 +116,9 @@ export function setPhase(
 	}
 	if (event.phase === 'draft' && listCategories(eventId, database).length === 0) {
 		return { ok: false, reason: 'no_categories' };
+	}
+	if (event.phase === 'nominations' && phase === 'voting' && hasThinCategory(eventId, database)) {
+		return { ok: false, reason: 'not_enough_finalists' };
 	}
 	database.prepare('UPDATE events SET phase = ? WHERE id = ?').run(phase, eventId);
 	return { ok: true };

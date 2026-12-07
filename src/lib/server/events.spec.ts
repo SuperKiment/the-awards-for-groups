@@ -125,15 +125,16 @@ describe('deleteEvent', () => {
 	});
 
 	it('supprime l’événement, ses catégories et son dossier de photos', () => {
+		const { slug } = getEvent(eventId, database)!;
 		addCategory(eventId, 'Drôle', {}, database);
-		mkdirSync(join(uploads, String(eventId)));
-		writeFileSync(join(uploads, String(eventId), 'a.jpg'), 'x');
+		mkdirSync(join(uploads, slug));
+		writeFileSync(join(uploads, slug, 'a.jpg'), 'x');
 
 		deleteEvent(eventId, database);
 
 		expect(getEvent(eventId, database)).toBeNull();
 		expect(listCategories(eventId, database)).toEqual([]);
-		expect(existsSync(join(uploads, String(eventId)))).toBe(false);
+		expect(existsSync(join(uploads, slug))).toBe(false);
 	});
 
 	it('ne plante pas si le dossier de photos n’existe pas', () => {
@@ -243,6 +244,14 @@ describe('setPhase', () => {
 	});
 
 	it('avance phase par phase puis recule', () => {
+		const { id } = listCategories(eventId, database)[0];
+		for (const name of ['a', 'b']) {
+			database
+				.prepare(
+					'INSERT INTO nominees (category_id, name, name_key, is_finalist) VALUES (?, ?, ?, 1)'
+				)
+				.run(id, name, name);
+		}
 		for (const next of PHASES.slice(1)) {
 			expect(setPhase(eventId, next, database)).toEqual({ ok: true });
 			expect(phase(eventId)).toBe(next);
@@ -266,6 +275,35 @@ describe('setPhase', () => {
 			reason: 'no_categories'
 		});
 		expect(phase(empty)).toBe('draft');
+	});
+
+	it('refuse de passer au vote tant qu’une catégorie a moins de 2 finalistes non masqués', () => {
+		const second = (addCategory(eventId, 'B', {}, database) as { id: number }).id;
+		const [first] = listCategories(eventId, database);
+		setPhase(eventId, 'nominations', database);
+		const nominee = database.prepare(
+			'INSERT INTO nominees (category_id, name, name_key, is_finalist, hidden) VALUES (?, ?, ?, ?, ?)'
+		);
+		nominee.run(first.id, 'a1', 'a1', 1, 0);
+		nominee.run(first.id, 'a2', 'a2', 1, 0);
+		nominee.run(second, 'b1', 'b1', 1, 0);
+		nominee.run(second, 'b2', 'b2', 1, 1); // masqué : ne compte pas
+		nominee.run(second, 'b3', 'b3', 0, 0); // pas finaliste
+
+		expect(setPhase(eventId, 'voting', database)).toEqual({
+			ok: false,
+			reason: 'not_enough_finalists'
+		});
+		expect(phase(eventId)).toBe('nominations');
+
+		database.prepare('UPDATE nominees SET is_finalist = 1, hidden = 0 WHERE name = ?').run('b3');
+		expect(setPhase(eventId, 'voting', database)).toEqual({ ok: true });
+	});
+
+	it('autorise de reculer du vote vers les nominations sans condition', () => {
+		database.prepare("UPDATE events SET phase = 'voting' WHERE id = ?").run(eventId);
+
+		expect(setPhase(eventId, 'nominations', database)).toEqual({ ok: true });
 	});
 
 	it('refuse un événement inconnu', () => {

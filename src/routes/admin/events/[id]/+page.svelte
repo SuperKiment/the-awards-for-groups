@@ -17,6 +17,7 @@
 		locked: () => m.admin_error_locked(),
 		no_categories: () => m.admin_error_no_categories(),
 		invalid_transition: () => m.admin_error_invalid_transition(),
+		not_enough_finalists: () => m.admin_error_not_enough_finalists(),
 		not_found: () => m.admin_error_not_found()
 	};
 	const editable = $derived(data.event.phase === 'draft');
@@ -58,6 +59,12 @@
 				{/if}
 			{/each}
 		</div>
+	</section>
+
+	<section>
+		<a href={resolve('/admin/events/[id]/nominees', { id: String(data.event.id) })}>
+			{m.admin_nominees_link()}
+		</a>
 	</section>
 
 	<section>
