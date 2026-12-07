@@ -14,94 +14,71 @@
 </script>
 
 <main>
-	<h1>{m.admin_title()}</h1>
-	<p>{m.admin_logged_in_as({ email: data.email })}</p>
-	<form method="POST" action="/logout">
-		<button>{m.admin_logout()}</button>
-	</form>
+	<header class="block tone-1 admin-head">
+		<h1>{m.admin_title()}</h1>
+		<p>{m.admin_logged_in_as({ email: data.email })}</p>
+		<form method="POST" action="/logout">
+			<button>{m.admin_logout()}</button>
+		</form>
+	</header>
 
-	<section>
-		<h2>{m.admin_events_title()}</h2>
-		{#if data.events.length === 0}
-			<p>{m.admin_events_empty()}</p>
-		{:else}
-			<ul>
-				{#each data.events as event (event.id)}
-					<li>
-						<a href={resolve('/admin/events/[id]', { id: String(event.id) })}>{event.name}</a>
-						<small>{phaseLabels[event.phase]()}</small>
-					</li>
-				{/each}
-			</ul>
-		{/if}
-		<form method="POST" action="?/createEvent">
-			<label>
-				{m.admin_event_name()}
-				<input name="name" required />
-			</label>
-			{#if form?.error === 'name_required'}
-				<p role="alert">{m.admin_error_name_required()}</p>
+	<div class="wrap stack">
+		<section class="panel">
+			<h2>{m.admin_events_title()}</h2>
+			{#if data.events.length === 0}
+				<p>{m.admin_events_empty()}</p>
+			{:else}
+				<ul class="list">
+					{#each data.events as event (event.id)}
+						<li class="event">
+							<a href={resolve('/admin/events/[id]', { id: String(event.id) })}>{event.name}</a>
+							<span class="badge">{phaseLabels[event.phase]()}</span>
+						</li>
+					{/each}
+				</ul>
 			{/if}
-			<button>{m.admin_event_create()}</button>
-		</form>
-	</section>
+			<form method="POST" action="?/createEvent">
+				<label>
+					{m.admin_event_name()}
+					<input name="name" required />
+				</label>
+				{#if form?.error === 'name_required'}
+					<p role="alert">{m.admin_error_name_required()}</p>
+				{/if}
+				<button class="primary">{m.admin_event_create()}</button>
+			</form>
+		</section>
 
-	<section>
-		<h2>{m.admin_invite_title()}</h2>
-		<p>{m.admin_invite_help()}</p>
-		<form method="POST" action="?/invite">
-			<button>{m.admin_invite_create()}</button>
-		</form>
-		{#if form?.inviteUrl}
-			<label>
-				{m.admin_invite_link()}
-				<input readonly value={form.inviteUrl} onfocus={(e) => e.currentTarget.select()} />
-			</label>
-			<button type="button" onclick={copy}>
-				{copied ? m.admin_invite_copied() : m.admin_invite_copy()}
-			</button>
-		{/if}
-	</section>
+		<section class="panel">
+			<h2>{m.admin_invite_title()}</h2>
+			<p>{m.admin_invite_help()}</p>
+			<form method="POST" action="?/invite">
+				<button>{m.admin_invite_create()}</button>
+			</form>
+			{#if form?.inviteUrl}
+				<label>
+					{m.admin_invite_link()}
+					<input readonly value={form.inviteUrl} onfocus={(e) => e.currentTarget.select()} />
+				</label>
+				<button type="button" onclick={copy}>
+					{copied ? m.admin_invite_copied() : m.admin_invite_copy()}
+				</button>
+			{/if}
+		</section>
+	</div>
 </main>
 
 <style>
-	main {
-		max-width: 32rem;
-		margin: 0 auto;
-		padding: 1rem;
-	}
-	section {
-		margin-top: 2rem;
-		display: grid;
-		gap: 0.75rem;
-	}
-	label,
-	form {
-		display: grid;
-		gap: 0.25rem;
-	}
-	ul {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		display: grid;
-		gap: 0.5rem;
-	}
-	li {
+	.event {
 		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
 		justify-content: space-between;
 		gap: 0.5rem;
-		padding: 0.6rem;
-		border: 1px solid #ccc;
-		border-radius: 0.4rem;
+		padding-bottom: 0.9rem;
+		border-bottom: 2px solid var(--ink);
 	}
-	[role='alert'] {
-		color: #b00020;
-		margin: 0;
-	}
-	input,
-	button {
-		font: inherit;
-		padding: 0.6rem;
+	.event a {
+		font-size: 1.1rem;
 	}
 </style>
