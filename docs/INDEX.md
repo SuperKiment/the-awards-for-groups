@@ -24,3 +24,4 @@ Issues GitHub de `superkiment/the-awards-for-groups`. Voir CLAUDE.md, section «
 
 ## Docs communes (`project-specific-docs/`)
 - [spec-produit.md](project-specific-docs/spec-produit.md) — besoin, règles de vote, phases d'une session, décisions produit.
+- [guide-deploiement.md](project-specific-docs/guide-deploiement.md) — installation, mise à jour et sauvegarde sur le VPS.
