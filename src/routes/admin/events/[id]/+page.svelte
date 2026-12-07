@@ -65,6 +65,13 @@
 		<a href={resolve('/admin/events/[id]/nominees', { id: String(data.event.id) })}>
 			{m.admin_nominees_link()}
 		</a>
+		<a href={resolve('/admin/events/[id]/results', { id: String(data.event.id) })}>
+			{m.admin_results_link()}
+		</a>
+		<a href={resolve('/admin/events/[id]/present', { id: String(data.event.id) })}>
+			{m.admin_present_link()}
+		</a>
+		<small>{m.admin_present_hint()}</small>
 	</section>
 
 	<section>

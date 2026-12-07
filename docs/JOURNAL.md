@@ -10,3 +10,4 @@
 - 2026-12-07 : events clos (#3). CRUD events/catégories (modifiables en brouillon seulement), phases ±1, échéance en heure de Paris stockée UTC, QR SVG/PNG, page publique `/e/<slug>`. Vérifier : `/admin/events/<id>`.
 - 2026-12-07 : nominations closes (#4). Jeton invité par event, photos redimensionnées côté navigateur (1280 px), modération (top N, fusion, masquage, photo), passage au vote si ≥ 2 finalistes. Vérifier : `/e/<slug>`, `/admin/events/<id>/nominees`.
 - 2026-12-07 : vote clos (#5). Bulletin complet obligatoire, modifiable jusqu'à la clôture, finalistes triés par nom. Charge : 65 votes simultanés, p95 181 ms. Vérifier : `/e/<slug>` en phase vote, `scripts/load-test-votes.js`.
+- 2026-12-07 : résultats et projection clos (#6). Résultats admin `no-store`, projection 16:9 (finalistes triés par nom, révélation, ex æquo), jamais de score projeté. Vérifier : `/admin/events/<id>/present` en phase clos.
