@@ -39,7 +39,7 @@ Pièges :
 - Session cloud : le démon Docker n'est pas lancé (`dockerd &`), et `docker build` n'a pas accès au réseau sans proxy ni CA. Build de vérification : `Dockerfile` dérivé qui copie `/root/.ccr/ca-bundle.crt` dans l'étape build, avec `--network host` et les build-args `HTTP(S)_PROXY`. Ne jamais commiter ce dérivé.
 
 ## Git, branches et migrations
-- Commits : Claude commite et pousse sur la branche de développement de la session ; chaque commit cite l'issue (`#N`) ; jamais de PR sans demande explicite
+- Commits : Claude commite et pousse sur la branche de développement de la session ; chaque commit cite l'issue (`#N`). Claude ouvre la PR vers `main` et la merge lui-même une fois les vérifications passées (accord du 2026-12-07)
 - Attribution : trailers `Co-Authored-By` / `Claude-Session` ajoutés aux commits par l'environnement ; aucune mention de Claude dans le code
 - Branches : branche de développement imposée par la session cloud (`claude/...`) ; pas d'autre branche sans accord
 - Migrations de schéma ou de données : fichiers SQL numérotés `migrations/NNNN_<slug>.sql`, appliqués au démarrage, jamais modifiés une fois commités

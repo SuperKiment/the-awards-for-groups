@@ -12,3 +12,5 @@
 - 2026-12-07 : vote clos (#5). Bulletin complet obligatoire, modifiable jusqu'à la clôture, finalistes triés par nom. Charge : 65 votes simultanés, p95 181 ms. Vérifier : `/e/<slug>` en phase vote, `scripts/load-test-votes.js`.
 - 2026-12-07 : résultats et projection clos (#6). Résultats admin `no-store`, projection 16:9 (finalistes triés par nom, révélation, ex æquo), jamais de score projeté. Vérifier : `/admin/events/<id>/present` en phase clos.
 - 2026-12-07 : traductions closes (#7), 150 clés × 5 langues. Relecture native conseillée.
+- 2026-12-07 : thème noir et or (#10) remplacé par le style affiche (#12) : `src/app.css`, police Anton (`static/fonts/`), mascotte `src/lib/components/Mascot.svelte`. Vérifier : `/e/<slug>`, projection.
+- 2026-12-07 : Claude merge lui-même ses PR vers `main` après vérifications.
