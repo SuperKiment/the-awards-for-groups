@@ -6,17 +6,17 @@
 	let { data }: PageProps = $props();
 </script>
 
-<main>
+<main class="wide">
 	<a href={resolve('/admin/events/[id]', { id: String(data.event.id) })}>{data.event.name}</a>
 	<h1>{m.admin_results_title()}</h1>
 
 	{#if data.provisional}
-		<p role="alert">{m.admin_results_provisional()}</p>
+		<p role="alert" class="warning">{m.admin_results_provisional()}</p>
 	{/if}
 	<p>{m.admin_results_voters({ count: data.voters })}</p>
 
 	{#each data.categories as category (category.id)}
-		<section>
+		<section class="card">
 			<h2>{category.title}</h2>
 			{#if !category.hasVotes}
 				<p>{m.admin_results_none()}</p>
@@ -49,51 +49,22 @@
 </main>
 
 <style>
-	main {
-		max-width: 32rem;
-		margin: 0 auto;
-		padding: 1rem;
-	}
-	section {
-		margin-top: 2rem;
-		display: grid;
-		gap: 0.75rem;
-	}
-	h2 {
-		margin: 0;
-	}
-	table {
-		border-collapse: collapse;
-		width: 100%;
-	}
-	th,
-	td {
-		padding: 0.5rem;
-		border-bottom: 1px solid #ccc;
-		text-align: left;
-	}
 	.votes,
 	th:last-child {
 		text-align: right;
 		width: 1%;
+		white-space: nowrap;
+		overflow-wrap: normal;
 	}
 	.winner {
-		background: #fff4cc;
-		font-weight: bold;
+		background: rgb(212 175 55 / 0.14);
+		font-weight: 700;
+	}
+	.winner td:first-child {
+		color: var(--gold-hover);
 	}
 	.badge {
-		display: inline-block;
 		margin-left: 0.3rem;
-		padding: 0.1rem 0.4rem;
-		border: 1px solid #b8860b;
-		border-radius: 0.8rem;
-		font-size: 0.8rem;
-		font-weight: normal;
-	}
-	[role='alert'] {
-		padding: 0.6rem;
-		border: 1px solid #b8860b;
-		background: #fff4cc;
-		border-radius: 0.4rem;
+		font-weight: 600;
 	}
 </style>

@@ -32,7 +32,7 @@
 	}
 </script>
 
-<main>
+<main class="wide">
 	<a href={resolve('/admin')}>{m.admin_event_back()}</a>
 	<h1>{data.event.name}</h1>
 
@@ -40,7 +40,7 @@
 		<p role="alert">{errors[form.error]()}</p>
 	{/if}
 
-	<section>
+	<section class="card">
 		<h2>{m.admin_phase_title()} : {phaseLabels[data.event.phase]()}</h2>
 		{#if data.event.effectivePhase !== data.event.phase}
 			<p>{m.admin_phase_deadline_passed()}</p>
@@ -61,38 +61,50 @@
 		</div>
 	</section>
 
-	<section>
-		<a href={resolve('/admin/events/[id]/nominees', { id: String(data.event.id) })}>
-			{m.admin_nominees_link()}
-		</a>
-		<a href={resolve('/admin/events/[id]/results', { id: String(data.event.id) })}>
-			{m.admin_results_link()}
-		</a>
-		<a href={resolve('/admin/events/[id]/present', { id: String(data.event.id) })}>
-			{m.admin_present_link()}
-		</a>
+	<section class="card">
+		<div class="row">
+			<a
+				class="btn secondary"
+				href={resolve('/admin/events/[id]/nominees', { id: String(data.event.id) })}
+			>
+				{m.admin_nominees_link()}
+			</a>
+			<a
+				class="btn secondary"
+				href={resolve('/admin/events/[id]/results', { id: String(data.event.id) })}
+			>
+				{m.admin_results_link()}
+			</a>
+			<a class="btn" href={resolve('/admin/events/[id]/present', { id: String(data.event.id) })}>
+				{m.admin_present_link()}
+			</a>
+		</div>
 		<small>{m.admin_present_hint()}</small>
 	</section>
 
-	<section>
+	<section class="card">
 		<h2>{m.admin_share_title()}</h2>
 		<label>
 			{m.admin_share_link()}
 			<input readonly value={data.publicUrl} onfocus={(e) => e.currentTarget.select()} />
 		</label>
-		<button type="button" onclick={copy}>
+		<button type="button" class="secondary" onclick={copy}>
 			{copied ? m.admin_invite_copied() : m.admin_invite_copy()}
 		</button>
 		<div class="qr" role="img" aria-label={m.admin_qr_alt()}>
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG généré côté serveur -->
 			{@html data.qrSvg}
 		</div>
-		<a href={resolve('/admin/events/[id]/qr.png', { id: String(data.event.id) })} download>
+		<a
+			class="btn secondary"
+			href={resolve('/admin/events/[id]/qr.png', { id: String(data.event.id) })}
+			download
+		>
 			{m.admin_qr_download()}
 		</a>
 	</section>
 
-	<section>
+	<section class="card">
 		<h2>{m.admin_event_name()}</h2>
 		<form method="POST" action="?/update">
 			<label>
@@ -117,12 +129,12 @@
 			</label>
 			<button>{m.admin_event_save()}</button>
 			{#if form?.saved}
-				<p>{m.admin_event_saved()}</p>
+				<p class="msg success">{m.admin_event_saved()}</p>
 			{/if}
 		</form>
 	</section>
 
-	<section>
+	<section class="card">
 		<h2>{m.admin_categories_title()}</h2>
 		{#if !editable}
 			<p>{m.admin_categories_locked()}</p>
@@ -130,7 +142,7 @@
 		{#if data.categories.length === 0}
 			<p>{m.admin_categories_empty()}</p>
 		{/if}
-		<ul>
+		<ul class="list">
 			{#each data.categories as category (category.id)}
 				<li>
 					<strong>{category.title}</strong>
@@ -140,7 +152,7 @@
 								<form method="POST" action="?/moveCategory">
 									<input type="hidden" name="id" value={category.id} />
 									<input type="hidden" name="direction" value={move.direction} />
-									<button>{move.label}</button>
+									<button class="secondary">{move.label}</button>
 								</form>
 							{/each}
 							<form
@@ -149,7 +161,7 @@
 								onsubmit={confirmSubmit(m.admin_category_delete_confirm())}
 							>
 								<input type="hidden" name="id" value={category.id} />
-								<button>{m.admin_category_delete()}</button>
+								<button class="danger">{m.admin_category_delete()}</button>
 							</form>
 						</div>
 						<details>
@@ -166,7 +178,7 @@
 		{/if}
 	</section>
 
-	<section>
+	<section class="card">
 		<form
 			method="POST"
 			action="?/deleteEvent"
@@ -199,63 +211,3 @@
 		<button>{submitLabel}</button>
 	</form>
 {/snippet}
-
-<style>
-	main {
-		max-width: 32rem;
-		margin: 0 auto;
-		padding: 1rem;
-	}
-	section {
-		margin-top: 2rem;
-		display: grid;
-		gap: 0.75rem;
-	}
-	h2,
-	h3 {
-		margin: 0;
-	}
-	form,
-	label {
-		display: grid;
-		gap: 0.5rem;
-	}
-	ul {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		display: grid;
-		gap: 0.5rem;
-	}
-	li {
-		display: grid;
-		gap: 0.5rem;
-		padding: 0.6rem;
-		border: 1px solid #ccc;
-		border-radius: 0.4rem;
-	}
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.qr {
-		width: min(100%, 16rem);
-	}
-	.qr :global(svg) {
-		width: 100%;
-		height: auto;
-	}
-	input,
-	button {
-		font: inherit;
-		padding: 0.6rem;
-	}
-	.danger {
-		color: #b00020;
-	}
-	[role='alert'] {
-		color: #b00020;
-		margin: 0;
-	}
-</style>
