@@ -1,0 +1,374 @@
+/* Thème noir et or, partagé par toute l'app (palette reprise de la projection). */
+:root {
+	color-scheme: dark;
+	--bg-0: #08060d;
+	--bg-1: #14101f;
+	--bg-2: #2a2140;
+	--surface: #1c1630;
+	--surface-2: #241b38;
+	--border: #3d3259;
+	--gold: #d4af37;
+	--gold-hover: #e8c95a;
+	--gold-ink: #14101f;
+	--text: #f7f3e8;
+	--muted: #bdb4d6;
+	--danger: #ff9b9b;
+	--danger-border: #d9534f;
+	--success: #86e3ad;
+	--radius: 0.75rem;
+	--space: 1rem;
+	--focus: 0 0 0 3px rgb(232 201 90 / 0.55);
+	--serif: Georgia, 'Times New Roman', serif;
+	--sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html {
+	background: var(--bg-0);
+}
+body {
+	margin: 0;
+	min-height: 100vh;
+	min-height: 100dvh;
+	color: var(--text);
+	font-family: var(--sans);
+	font-size: 1rem;
+	line-height: 1.5;
+	background: radial-gradient(ellipse at 50% 0%, var(--bg-2) 0%, var(--bg-1) 45%, var(--bg-0) 100%);
+	background-color: var(--bg-0);
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+/* Colonne centrée : 32rem par défaut (invités), main.wide 48rem (admin). */
+main {
+	box-sizing: border-box;
+	max-width: 32rem;
+	margin: 0 auto;
+	padding: 1.25rem var(--space) 3rem;
+	display: grid;
+	gap: var(--space);
+	align-content: start;
+}
+main.wide {
+	max-width: 48rem;
+}
+
+h1,
+h2,
+h3 {
+	margin: 0;
+	font-family: var(--serif);
+	color: var(--gold);
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+}
+h1 {
+	font-size: clamp(1.75rem, 7vw, 2.5rem);
+	text-shadow: 0 0 1.5rem rgb(212 175 55 / 0.35);
+}
+h2 {
+	font-size: 1.3rem;
+}
+h3 {
+	font-size: 1.1rem;
+}
+p {
+	margin: 0;
+}
+small,
+.muted-text {
+	color: var(--muted);
+}
+strong {
+	color: var(--text);
+}
+
+a {
+	color: var(--gold-hover);
+	text-underline-offset: 0.2em;
+}
+a:hover {
+	color: var(--text);
+}
+a:focus-visible,
+summary:focus-visible {
+	outline: none;
+	box-shadow: var(--focus);
+	border-radius: 0.25rem;
+}
+
+/* Formulaires */
+form,
+label {
+	display: grid;
+	gap: 0.5rem;
+}
+label {
+	color: var(--muted);
+	font-size: 0.95rem;
+}
+input:not([type='radio'], [type='checkbox'], [type='hidden']),
+select,
+textarea {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0.6rem 0.75rem;
+	font: inherit;
+	font-size: 1rem;
+	color: var(--text);
+	background: var(--bg-1);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+textarea {
+	min-height: 6rem;
+}
+input::placeholder,
+textarea::placeholder {
+	color: #8d85a6;
+}
+input[type='radio'],
+input[type='checkbox'] {
+	accent-color: var(--gold);
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+.btn:focus-visible {
+	outline: none;
+	border-color: var(--gold);
+	box-shadow: var(--focus);
+}
+input:disabled,
+select:disabled,
+textarea:disabled {
+	opacity: 0.6;
+}
+input[type='file'] {
+	padding: 0.4rem;
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+input[type='file']::file-selector-button {
+	min-height: 2.25rem;
+	margin-right: 0.75rem;
+	padding: 0.4rem 0.9rem;
+	font: inherit;
+	font-weight: 600;
+	color: var(--gold);
+	background: transparent;
+	border: 1px solid var(--gold);
+	border-radius: 999px;
+	cursor: pointer;
+}
+input[type='file']::file-selector-button:hover {
+	background: rgb(212 175 55 / 0.15);
+}
+
+fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: var(--space);
+	display: grid;
+	gap: 0.75rem;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+legend {
+	padding: 0 0.4rem;
+	font-family: var(--serif);
+	font-size: 1.15rem;
+	font-weight: 700;
+	color: var(--gold);
+}
+
+details {
+	background: var(--bg-1);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+summary {
+	display: flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0 0.75rem;
+	color: var(--gold-hover);
+	font-weight: 600;
+	cursor: pointer;
+}
+details[open] > summary {
+	border-bottom: 1px solid var(--border);
+}
+details > form {
+	padding: 0.75rem;
+}
+
+/* Boutons : or plein par défaut, .secondary contour, .danger rouge. */
+button,
+.btn {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	padding: 0.5rem 1.1rem;
+	font: inherit;
+	font-weight: 700;
+	text-align: center;
+	text-decoration: none;
+	color: var(--gold-ink);
+	background: var(--gold);
+	border: 1px solid var(--gold);
+	border-radius: var(--radius);
+	cursor: pointer;
+	transition: background-color 0.15s;
+}
+button:hover:not(:disabled),
+.btn:hover {
+	color: var(--gold-ink);
+	background: var(--gold-hover);
+}
+button.secondary,
+.btn.secondary {
+	color: var(--gold-hover);
+	background: transparent;
+	border-color: var(--gold);
+}
+button.secondary:hover:not(:disabled),
+.btn.secondary:hover {
+	color: var(--gold-hover);
+	background: rgb(212 175 55 / 0.15);
+}
+button.danger {
+	color: var(--danger);
+	background: transparent;
+	border-color: var(--danger-border);
+}
+button.danger:hover:not(:disabled) {
+	color: var(--text);
+	background: rgb(217 83 79 / 0.3);
+}
+button:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+
+/* Aides */
+.card {
+	display: grid;
+	gap: 0.75rem;
+	padding: var(--space);
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+.card > :is(h2, h3) {
+	margin: 0;
+}
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+.list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 0.5rem;
+}
+.list > li {
+	display: grid;
+	gap: 0.5rem;
+	padding: 0.75rem;
+	background: var(--bg-1);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+.msg,
+[role='alert'],
+[role='status'] {
+	padding: 0.6rem 0.8rem;
+	border: 1px solid;
+	border-radius: var(--radius);
+	font-size: 0.95rem;
+}
+.error,
+[role='alert'] {
+	color: var(--danger);
+	border-color: var(--danger-border);
+	background: rgb(217 83 79 / 0.12);
+}
+.success,
+[role='status'] {
+	color: var(--success);
+	border-color: rgb(134 227 173 / 0.5);
+	background: rgb(134 227 173 / 0.1);
+}
+.warning {
+	color: var(--gold-hover);
+	border-color: var(--gold);
+	background: rgb(212 175 55 / 0.1);
+}
+.badge {
+	display: inline-block;
+	padding: 0.1rem 0.6rem;
+	border: 1px solid var(--gold);
+	border-radius: 999px;
+	color: var(--gold-hover);
+	font-family: var(--sans);
+	font-size: 0.8rem;
+	font-weight: 600;
+	line-height: 1.5;
+}
+/* Photo ronde cerclée d'or. */
+.avatar {
+	flex: none;
+	object-fit: cover;
+	border-radius: 50%;
+	border: 2px solid var(--gold);
+	box-shadow: 0 0 0.9rem rgb(212 175 55 / 0.25);
+}
+/* QR sur tuile blanche : modules sombres sur fond blanc pour rester scannable. */
+.qr {
+	box-sizing: border-box;
+	width: min(100%, 14rem);
+	margin: 0 auto;
+	padding: 0.75rem;
+	background: #fff;
+	border-radius: var(--radius);
+	box-shadow: 0 0 1.5rem rgb(212 175 55 / 0.25);
+}
+.qr svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+th,
+td {
+	padding: 0.6rem 0.5rem;
+	text-align: left;
+	border-bottom: 1px solid var(--border);
+	overflow-wrap: anywhere;
+}
+th {
+	color: var(--muted);
+	font-size: 0.85rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition: none !important;
+	}
+}

@@ -18,7 +18,7 @@
 	{#if !data.usable || form?.error === 'invalid_invite'}
 		<p role="alert">{m.invite_error_invalid_invite()}</p>
 	{:else}
-		<form method="POST">
+		<form method="POST" class="card">
 			<label>
 				{m.invite_email()}
 				<input
@@ -50,28 +50,3 @@
 		</form>
 	{/if}
 </main>
-
-<style>
-	main {
-		max-width: 24rem;
-		margin: 0 auto;
-		padding: 1rem;
-	}
-	form,
-	label {
-		display: grid;
-		gap: 0.5rem;
-	}
-	form {
-		gap: 1rem;
-	}
-	input,
-	button {
-		font: inherit;
-		padding: 0.6rem;
-	}
-	[role='alert'] {
-		color: #b00020;
-		margin: 0;
-	}
-</style>

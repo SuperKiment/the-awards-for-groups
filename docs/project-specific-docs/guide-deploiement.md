@@ -30,8 +30,12 @@ Ajout du domaine dans Caddy (à commiter aussi dans le dépôt `marches-publics-
 ```bash
 cat >> ~/marches-publics-api/deploy/Caddyfile <<'CADDY'
 
-awards-for-companies.fr, www.awards-for-companies.fr {
+awards-for-companies.fr {
 	reverse_proxy awards:3000
+}
+
+www.awards-for-companies.fr {
+	redir https://awards-for-companies.fr{uri} permanent
 }
 CADDY
 docker exec marches-publics-api-caddy-1 caddy reload --config /etc/caddy/Caddyfile
@@ -53,4 +57,4 @@ cd ~/awards && docker compose stop && docker compose cp app:/data ./backup-$(dat
 
 ## Pièges
 - Si le projet `marches-publics-api` est arrêté (`docker compose down`), son réseau disparaît : relancer ensuite `docker compose up -d` dans `~/awards`.
-- `ORIGIN` dans `.env` doit être l'URL publique exacte, sinon les formulaires sont refusés (protection CSRF).
+- `ORIGIN` dans `.env` doit être l'URL publique exacte, sinon les formulaires sont refusés (protection CSRF). D'où la redirection `www` vers le domaine nu : servi tel quel, `www` renvoie 403 sur tout formulaire.
