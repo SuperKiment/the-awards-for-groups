@@ -1,3 +1,6 @@
+import { copyFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import Database from 'better-sqlite3';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { migrate } from './db';
@@ -93,5 +96,41 @@ describe('schéma 0002', () => {
 
 		expect(count('admin_sessions')).toBe(0);
 		expect(count('admin_invites')).toBe(0);
+	});
+});
+
+describe('schéma 0003', () => {
+	it('supprimer un événement supprime les temps de lecture', () => {
+		seedEvent();
+		database.exec('INSERT INTO vote_dwell (voter_id, category_id, ms) VALUES (1, 1, 500)');
+
+		database.exec('DELETE FROM events');
+
+		expect(count('vote_dwell')).toBe(0);
+	});
+
+	it('date les bulletins déjà envoyés avec leur dernier vote', () => {
+		const dir = mkdtempSync(join(tmpdir(), 'migrations-'));
+		for (const file of ['0001_init.sql', '0002_schema.sql']) {
+			copyFileSync(join('migrations', file), join(dir, file));
+		}
+		const legacy = new Database(':memory:');
+		migrate(legacy, dir);
+		legacy.exec(`
+			INSERT INTO events (slug, name) VALUES ('soiree', 'Soirée');
+			INSERT INTO categories (event_id, position, title) VALUES (1, 0, 'A'), (1, 1, 'B');
+			INSERT INTO voters (event_id, token_hash) VALUES (1, 'v'), (1, 'w');
+			INSERT INTO nominees (category_id, name, name_key) VALUES (1, 'Alice', 'alice'), (2, 'Bob', 'bob');
+			INSERT INTO votes (voter_id, category_id, nominee_id, updated_at)
+				VALUES (1, 1, 1, '2026-01-01 20:00:00'), (1, 2, 2, '2026-01-01 21:00:00');
+		`);
+		copyFileSync('migrations/0003_abstention_dwell.sql', join(dir, '0003_abstention_dwell.sql'));
+
+		migrate(legacy, dir);
+
+		expect(legacy.prepare('SELECT id, ballot_submitted_at FROM voters ORDER BY id').all()).toEqual([
+			{ id: 1, ballot_submitted_at: '2026-01-01 21:00:00' },
+			{ id: 2, ballot_submitted_at: null }
+		]);
 	});
 });

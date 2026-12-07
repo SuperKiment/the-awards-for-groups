@@ -4,7 +4,7 @@ import { migrate } from './db';
 import { addCategory, createEvent, setPhase } from './events';
 import { getResults } from './results';
 import { createVoter, getVoter } from './voters';
-import { submitVotes } from './votes';
+import { SKIP, submitVotes, type Choice } from './votes';
 import { getEvent } from './events';
 
 let database: Database.Database;
@@ -22,10 +22,15 @@ const nominee = (categoryId: number, name: string, isFinalist = 1, hidden = 0) =
 			.run(categoryId, name, name, isFinalist, hidden).lastInsertRowid
 	);
 
-/** Un invité vote pour les finalistes d'index donnés (un index par catégorie). */
-const vote = (...indexes: number[]) => {
+/** Un invité vote pour les finalistes d'index donnés (un index par catégorie, null = je passe). */
+const vote = (...indexes: (number | null)[]) => {
 	const voter = getVoter({ id: eventId }, createVoter(eventId, database), database)!;
-	const choices = Object.fromEntries(categories.map((id, i) => [id, finalists[id][indexes[i]]]));
+	const choices = Object.fromEntries(
+		categories.map((id, i): [number, Choice] => [
+			id,
+			indexes[i] === null ? SKIP : finalists[id][indexes[i]]
+		])
+	);
 	const result = submitVotes(getEvent(eventId, database)!, voter, choices, undefined, database);
 	expect(result).toEqual({ ok: true });
 };
@@ -110,5 +115,22 @@ describe('getResults', () => {
 		const { categories: results } = getResults(eventId, database);
 
 		expect(results.map((c) => c.title)).toEqual(['Gentil', 'Drôle']);
+	});
+});
+
+describe('abstentions', () => {
+	it('ne compte que les votes exprimés et les abstentions par catégorie', () => {
+		vote(0, null);
+		vote(null, null);
+		vote(1, 0);
+
+		const { categories: results, voters } = getResults(eventId, database);
+
+		expect(voters).toBe(3);
+		expect(results.map((c) => [c.expressed, c.abstentions])).toEqual([
+			[2, 1],
+			[1, 2]
+		]);
+		expect(results[1].finalists.map((f) => f.votes)).toEqual([1, 0, 0]);
 	});
 });

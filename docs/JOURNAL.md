@@ -14,3 +14,4 @@
 - 2026-12-07 : traductions closes (#7), 150 clés × 5 langues. Relecture native conseillée.
 - 2026-12-07 : thème noir et or (#10) remplacé par le style affiche (#12) : `src/app.css`, police Anton (`static/fonts/`), mascotte `src/lib/components/Mascot.svelte`. Vérifier : `/e/<slug>`, projection.
 - 2026-12-07 : Claude merge lui-même ses PR vers `main` après vérifications.
+- 2026-12-07 : abstention (#14), stats de révélation (#15), accueil + tuto (#16). Migration 0003 (`voters.ballot_submitted_at`, `vote_dwell`). « votants » = bulletins envoyés. Vérifier : `/e/<slug>` en phase vote, projection, résultats admin.
