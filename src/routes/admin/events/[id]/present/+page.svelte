@@ -115,7 +115,11 @@
 						<p class="kicker">
 							{winners.length > 1 ? m.present_tie() : m.present_winner()}
 						</p>
-						<ul class="cards podium" style:--n={winners.length}>
+						<ul
+							class="cards podium"
+							class:with-stats={slide.category.stats.length}
+							style:--n={winners.length}
+						>
 							{#each winners as winner (winner.id)}
 								<li>
 									{@render photo(winner)}
@@ -123,6 +127,13 @@
 								</li>
 							{/each}
 						</ul>
+						{#if slide.category.stats.length}
+							<ul class="stats">
+								{#each slide.category.stats as stat, i (stat)}
+									<li style:--i={i}>{stat}</li>
+								{/each}
+							</ul>
+						{/if}
 					{/if}
 				{:else}
 					<h1>{m.present_thanks()}</h1>
@@ -315,6 +326,35 @@
 		font-size: calc(var(--u) * max(3, 9 - 2 * var(--n)));
 		line-height: 1.05;
 	}
+	.podium.with-stats img,
+	.podium.with-stats .placeholder {
+		width: min(calc(var(--u) * 18), 100%);
+	}
+	/* Faits marquants : autocollants qui apparaissent l'un après l'autre, après la révélation. */
+	.stats {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		max-width: calc(var(--u) * 66);
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: calc(var(--u) * 1) calc(var(--u) * 1.4);
+	}
+	.stats li {
+		padding: calc(var(--u) * 0.5) calc(var(--u) * 1.3);
+		font: 800 calc(var(--u) * 1.75) / 1.2 var(--sans);
+		color: var(--ink);
+		background: var(--cream);
+		border: calc(var(--u) * 0.2) solid var(--ink);
+		border-radius: calc(var(--u) * 0.8);
+		box-shadow: calc(var(--u) * 0.3) calc(var(--u) * 0.3) 0 var(--ink);
+		transform: rotate(calc((var(--i) - 1.5) * 1.6deg));
+		animation: sticker 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) calc(1.6s + var(--i) * 0.5s) both;
+	}
+	.stats li:nth-child(even) {
+		background: var(--accent);
+	}
 	.no-votes {
 		font: calc(var(--u) * 7) / 0.9 var(--display);
 		text-transform: uppercase;
@@ -343,6 +383,12 @@
 			transform: scale(0.6) rotate(-4deg);
 		}
 	}
+	@keyframes sticker {
+		from {
+			opacity: 0;
+			transform: scale(0.2) rotate(-20deg);
+		}
+	}
 	@keyframes fall {
 		0% {
 			opacity: 1;
@@ -356,6 +402,7 @@
 	@media (prefers-reduced-motion: reduce) {
 		.slide,
 		.podium,
+		.stats li,
 		.confetti {
 			animation: none;
 		}

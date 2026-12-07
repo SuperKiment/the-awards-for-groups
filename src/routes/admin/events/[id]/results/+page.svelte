@@ -23,6 +23,10 @@
 		{#each data.categories as category (category.id)}
 			<section class="results">
 				<h2>{category.title}</h2>
+				<p class="row">
+					<span class="chip">{m.admin_results_expressed({ count: category.expressed })}</span>
+					<span class="chip">{m.admin_results_abstentions({ count: category.abstentions })}</span>
+				</p>
 				{#if !category.hasVotes}
 					<p>{m.admin_results_none()}</p>
 				{/if}
@@ -49,6 +53,16 @@
 						{/each}
 					</tbody>
 				</table>
+				{#if category.stats.length}
+					<div class="panel">
+						<h3>{m.admin_results_stats()}</h3>
+						<ul class="stats">
+							{#each category.stats as stat (stat)}
+								<li>{stat}</li>
+							{/each}
+						</ul>
+					</div>
+				{/if}
 			</section>
 		{/each}
 	</div>
@@ -70,6 +84,12 @@
 	.winner td {
 		background: #ffd83d;
 		font-weight: 800;
+	}
+	.stats {
+		margin: 0;
+		padding-left: 1.2rem;
+		display: grid;
+		gap: 0.3rem;
 	}
 	.badge {
 		margin-left: 0.3rem;

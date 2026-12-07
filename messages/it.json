@@ -119,7 +119,7 @@
 	"admin_error_photo_too_large": "La foto è troppo pesante (massimo 3 MB).",
 	"admin_error_name_too_long": "Il nome non deve superare {max} caratteri.",
 	"admin_error_invalid_merge": "Unione impossibile: scegli un altro candidato della stessa categoria.",
-	"vote_intro": "Scegli un finalista per ogni categoria.",
+	"vote_intro": "Scegli un finalista per ogni categoria, oppure passa.",
 	"vote_deadline": "Fine delle votazioni: {deadline} (ora di Parigi)",
 	"vote_submit": "Invia i miei voti",
 	"vote_change": "Modifica i miei voti",
@@ -148,5 +148,115 @@
 	"present_no_votes": "Nessun voto",
 	"present_thanks": "Grazie a tutti!",
 	"present_hint": "Spazio o →: avanti · ←: indietro · F: schermo intero",
-	"present_photo_alt": "Foto di {name}"
+	"present_photo_alt": "Foto di {name}",
+	"vote_skip": "Non lo so / passo",
+	"vote_skip_hint": "Nessun voto conteggiato in questa categoria.",
+	"vote_skipped": "Hai passato questa categoria.",
+	"vote_how": "Come votare?",
+	"welcome_title": "Benvenuto!",
+	"welcome_lead": "È ora di votare per gli Awards.",
+	"tuto_label": "Come votare",
+	"tuto_step1_title": "Tocca una carta",
+	"tuto_step1_text": "In ogni categoria, tocca il tuo preferito tra i finalisti.",
+	"tuto_step2_title": "Non li conosci?",
+	"tuto_step2_text": "Scegli «Non lo so / passo»: nessun voto verrà conteggiato.",
+	"tuto_step3_title": "Conferma in fondo",
+	"tuto_step3_text": "Puoi cambiare i tuoi voti fino alla chiusura.",
+	"tuto_next": "Avanti",
+	"tuto_start": "Si parte!",
+	"tuto_skip": "Salta",
+	"tuto_step": "Passo {n} di {total}",
+	"admin_results_expressed": "Voti espressi: {count}",
+	"admin_results_abstentions": "Astensioni: {count}",
+	"admin_results_stats": "Curiosità",
+	"stat_total_voters": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} invitato ha votato stasera",
+				"countPlural=*": "{count} invitati hanno votato stasera"
+			}
+		}
+	],
+	"stat_voters": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} votante",
+				"countPlural=*": "{count} votanti"
+			}
+		}
+	],
+	"stat_abstentions": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} persona ha passato",
+				"countPlural=*": "{count} persone hanno passato"
+			}
+		}
+	],
+	"stat_share": "{pct}% dei voti",
+	"stat_share_tie": "{pct}% dei voti ciascuno",
+	"stat_margin": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} voto di vantaggio",
+				"countPlural=*": "{count} voti di vantaggio"
+			}
+		}
+	],
+	"stat_tie": "Pari merito a {count}!",
+	"stat_nominations": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} proposta durante le nomination",
+				"countPlural=*": "{count} proposte durante le nomination"
+			}
+		}
+	],
+	"stat_names": "{count} nomi diversi proposti",
+	"stat_photos": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} foto proposta",
+				"countPlural=*": "{count} foto proposte"
+			}
+		}
+	],
+	"stat_proposers": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Proposto da {count} persona fin dalle nomination",
+				"countPlural=*": "Proposto da {count} persone fin dalle nomination"
+			}
+		}
+	],
+	"stat_proposers_tie": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Proposti {count} volta fin dalle nomination",
+				"countPlural=*": "Proposti {count} volte fin dalle nomination"
+			}
+		}
+	],
+	"stat_dwell": "Tempo medio: {seconds} s",
+	"stat_last_vote": "Ultimo voto alle {time}",
+	"stat_oldest_vote": "Voto più vecchio ancora valido: {time}",
+	"stat_most_hesitant": "La categoria più indecisa della serata!",
+	"stat_fastest": "La categoria votata più in fretta!",
+	"stat_busiest_nominations": "La categoria più contesa delle nomination!"
 }

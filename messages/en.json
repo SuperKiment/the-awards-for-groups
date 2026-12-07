@@ -119,7 +119,7 @@
 	"admin_error_photo_too_large": "The photo is too large (3 MB maximum).",
 	"admin_error_name_too_long": "The name must not exceed {max} characters.",
 	"admin_error_invalid_merge": "Cannot merge: choose another nominee of the same category.",
-	"vote_intro": "Pick one finalist in each category.",
+	"vote_intro": "Pick one finalist in each category, or skip it.",
 	"vote_deadline": "Voting ends: {deadline} (Paris time)",
 	"vote_submit": "Submit my votes",
 	"vote_change": "Change my votes",
@@ -148,5 +148,115 @@
 	"present_no_votes": "No votes",
 	"present_thanks": "Thank you all!",
 	"present_hint": "Space or →: next · ←: previous · F: full screen",
-	"present_photo_alt": "Photo of {name}"
+	"present_photo_alt": "Photo of {name}",
+	"vote_skip": "Don't know / skip",
+	"vote_skip_hint": "No vote counted in this category.",
+	"vote_skipped": "You skipped this category.",
+	"vote_how": "How to vote?",
+	"welcome_title": "Welcome!",
+	"welcome_lead": "It's time to vote for the Awards.",
+	"tuto_label": "How to vote",
+	"tuto_step1_title": "Tap a card",
+	"tuto_step1_text": "In each category, tap your favourite among the finalists.",
+	"tuto_step2_title": "Don't know them?",
+	"tuto_step2_text": "Choose “Don't know / skip”: no vote will be counted.",
+	"tuto_step3_title": "Submit at the bottom",
+	"tuto_step3_text": "You can change your votes until voting closes.",
+	"tuto_next": "Next",
+	"tuto_start": "Let's go!",
+	"tuto_skip": "Skip",
+	"tuto_step": "Step {n} of {total}",
+	"admin_results_expressed": "Votes cast: {count}",
+	"admin_results_abstentions": "Abstentions: {count}",
+	"admin_results_stats": "Highlights",
+	"stat_total_voters": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} guest voted tonight",
+				"countPlural=*": "{count} guests voted tonight"
+			}
+		}
+	],
+	"stat_voters": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} voter",
+				"countPlural=*": "{count} voters"
+			}
+		}
+	],
+	"stat_abstentions": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} person skipped",
+				"countPlural=*": "{count} people skipped"
+			}
+		}
+	],
+	"stat_share": "{pct}% of the votes",
+	"stat_share_tie": "{pct}% of the votes each",
+	"stat_margin": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} vote ahead",
+				"countPlural=*": "{count} votes ahead"
+			}
+		}
+	],
+	"stat_tie": "{count}-way tie!",
+	"stat_nominations": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} nomination submitted",
+				"countPlural=*": "{count} nominations submitted"
+			}
+		}
+	],
+	"stat_names": "{count} different names suggested",
+	"stat_photos": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} photo submitted",
+				"countPlural=*": "{count} photos submitted"
+			}
+		}
+	],
+	"stat_proposers": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Nominated by {count} person from the start",
+				"countPlural=*": "Nominated by {count} people from the start"
+			}
+		}
+	],
+	"stat_proposers_tie": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Nominated {count} time from the start",
+				"countPlural=*": "Nominated {count} times from the start"
+			}
+		}
+	],
+	"stat_dwell": "Average time spent: {seconds} s",
+	"stat_last_vote": "Last vote at {time}",
+	"stat_oldest_vote": "Oldest vote still standing: {time}",
+	"stat_most_hesitant": "The most hesitant category of the night!",
+	"stat_fastest": "The fastest-voted category!",
+	"stat_busiest_nominations": "The most contested category in the nominations!"
 }

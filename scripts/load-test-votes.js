@@ -12,7 +12,7 @@ if (!slug) {
 }
 const pageUrl = `${baseUrl}/e/${slug}`;
 
-/** Ouvre la page invité : retourne le cookie `voter` et un choix aléatoire par catégorie. */
+/** Ouvre la page invité : retourne le cookie `voter` et un choix aléatoire par catégorie (~10 % « je passe »). */
 /** @returns {Promise<{ cookie: string, body: URLSearchParams }>} */
 async function openGuest() {
 	const response = await fetch(pageUrl);
@@ -29,7 +29,10 @@ async function openGuest() {
 	}
 	const body = new URLSearchParams();
 	for (const [name, values] of options)
-		body.set(name, values[Math.floor(Math.random() * values.length)]);
+		body.set(
+			name,
+			Math.random() < 0.1 ? 'skip' : values[Math.floor(Math.random() * values.length)]
+		);
 	return { cookie, body };
 }
 

@@ -119,7 +119,7 @@
 	"admin_error_photo_too_large": "Das Foto ist zu groß (maximal 3 MB).",
 	"admin_error_name_too_long": "Der Name darf höchstens {max} Zeichen lang sein.",
 	"admin_error_invalid_merge": "Zusammenführen nicht möglich: Wähle einen anderen Nominierten derselben Kategorie.",
-	"vote_intro": "Wähle in jeder Kategorie einen Finalisten.",
+	"vote_intro": "Wähle in jeder Kategorie einen Finalisten oder überspringe sie.",
 	"vote_deadline": "Ende der Abstimmung: {deadline} (Pariser Zeit)",
 	"vote_submit": "Meine Stimmen abgeben",
 	"vote_change": "Meine Stimmen ändern",
@@ -148,5 +148,115 @@
 	"present_no_votes": "Keine Stimmen",
 	"present_thanks": "Danke an alle!",
 	"present_hint": "Leertaste oder →: weiter · ←: zurück · F: Vollbild",
-	"present_photo_alt": "Foto von {name}"
+	"present_photo_alt": "Foto von {name}",
+	"vote_skip": "Weiß nicht / überspringen",
+	"vote_skip_hint": "In dieser Kategorie wird keine Stimme gezählt.",
+	"vote_skipped": "Du hast diese Kategorie übersprungen.",
+	"vote_how": "Wie wird abgestimmt?",
+	"welcome_title": "Willkommen!",
+	"welcome_lead": "Zeit, für die Awards abzustimmen.",
+	"tuto_label": "So stimmst du ab",
+	"tuto_step1_title": "Tippe auf eine Karte",
+	"tuto_step1_text": "Tippe in jeder Kategorie auf deinen Favoriten unter den Finalisten.",
+	"tuto_step2_title": "Du kennst sie nicht?",
+	"tuto_step2_text": "Wähle „Weiß nicht / überspringen“: Es wird keine Stimme gezählt.",
+	"tuto_step3_title": "Unten bestätigen",
+	"tuto_step3_text": "Du kannst deine Stimmen bis zum Ende der Abstimmung ändern.",
+	"tuto_next": "Weiter",
+	"tuto_start": "Los geht's!",
+	"tuto_skip": "Überspringen",
+	"tuto_step": "Schritt {n} von {total}",
+	"admin_results_expressed": "Abgegebene Stimmen: {count}",
+	"admin_results_abstentions": "Enthaltungen: {count}",
+	"admin_results_stats": "Highlights",
+	"stat_total_voters": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Gast hat heute Abend abgestimmt",
+				"countPlural=*": "{count} Gäste haben heute Abend abgestimmt"
+			}
+		}
+	],
+	"stat_voters": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Stimme",
+				"countPlural=*": "{count} Stimmen"
+			}
+		}
+	],
+	"stat_abstentions": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Person hat übersprungen",
+				"countPlural=*": "{count} Personen haben übersprungen"
+			}
+		}
+	],
+	"stat_share": "{pct} % der Stimmen",
+	"stat_share_tie": "Je {pct} % der Stimmen",
+	"stat_margin": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Stimme Vorsprung",
+				"countPlural=*": "{count} Stimmen Vorsprung"
+			}
+		}
+	],
+	"stat_tie": "{count} gleichauf!",
+	"stat_nominations": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Vorschlag in der Nominierungsphase",
+				"countPlural=*": "{count} Vorschläge in der Nominierungsphase"
+			}
+		}
+	],
+	"stat_names": "{count} verschiedene Namen vorgeschlagen",
+	"stat_photos": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Foto eingereicht",
+				"countPlural=*": "{count} Fotos eingereicht"
+			}
+		}
+	],
+	"stat_proposers": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Von {count} Person schon nominiert",
+				"countPlural=*": "Von {count} Personen schon nominiert"
+			}
+		}
+	],
+	"stat_proposers_tie": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Schon {count}-mal nominiert",
+				"countPlural=*": "Schon {count}-mal nominiert"
+			}
+		}
+	],
+	"stat_dwell": "Durchschnittliche Zeit: {seconds} s",
+	"stat_last_vote": "Letzte Stimme um {time}",
+	"stat_oldest_vote": "Älteste noch gültige Stimme: {time}",
+	"stat_most_hesitant": "Die Kategorie mit dem meisten Zögern des Abends!",
+	"stat_fastest": "Die am schnellsten gewählte Kategorie!",
+	"stat_busiest_nominations": "Die umkämpfteste Kategorie der Nominierungen!"
 }

@@ -1,10 +1,13 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import { resizePhotoOnSubmit } from '#lib/resize-image.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localeNames } from '#lib/locale-names.js';
 	import { getLocale, locales, setLocale } from '#lib/paraglide/runtime.js';
 	import Mascot from '#lib/components/Mascot.svelte';
+	import WelcomeTutorial from '#lib/components/WelcomeTutorial.svelte';
+	import { createDwellTimer } from '#lib/dwell.js';
+	import { onMount } from 'svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -32,7 +35,28 @@
 			.join('')
 			.toUpperCase();
 
-	const hasVoted = $derived(data.ballot.some((category) => category.choice));
+	let tutorial = $state<{ show: (from?: number) => Promise<void> }>();
+
+	// Temps passé sur chaque catégorie (≥ 50 % visible, page au premier plan), envoyé avec le bulletin.
+	const dwell = createDwellTimer();
+	onMount(() => {
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					const visible =
+						entry.intersectionRatio >= 0.5 ||
+						entry.intersectionRect.height >= window.innerHeight / 2;
+					dwell.setOnScreen(Number((entry.target as HTMLElement).dataset.dwell), visible);
+				}
+			},
+			{ threshold: [0, 0.25, 0.5, 0.75, 1] }
+		);
+		for (const node of document.querySelectorAll('[data-dwell]')) observer.observe(node);
+		return () => observer.disconnect();
+	});
+	const sendDwell: SubmitFunction = ({ formData }) => {
+		for (const [id, ms] of Object.entries(dwell.take())) formData.set(`dwell-${id}`, String(ms));
+	};
 
 	const phaseMessages = {
 		draft: () => m.event_phase_draft(),
@@ -45,6 +69,8 @@
 	// Une couleur d'aplat par catégorie ; tone-1 reste à l'en-tête.
 	const tone = (i: number) => `tone-${(i % 4) + 2}`;
 </script>
+
+<svelte:document onvisibilitychange={() => dwell.setPageVisible(!document.hidden)} />
 
 <main>
 	<header class="block tone-1 hero">
@@ -104,15 +130,17 @@
 			</section>
 		{/each}
 	{:else if data.phase === 'voting'}
+		<WelcomeTutorial bind:this={tutorial} eventName={data.name} storageKey="welcome-{data.slug}" />
 		<div class="wrap intro">
+			<button type="button" class="how" onclick={() => tutorial?.show(1)}>{m.vote_how()}</button>
 			<p>{m.vote_intro()}</p>
 			{#if data.voteDeadline}
 				<p class="chip">{m.vote_deadline({ deadline: data.voteDeadline })}</p>
 			{/if}
 		</div>
-		<form method="POST" action="?/vote" use:enhance class="ballot">
+		<form method="POST" action="?/vote" use:enhance={sendDwell} class="ballot">
 			{#each data.ballot as category, i (category.id)}
-				<fieldset class="block {tone(i)}">
+				<fieldset class="block {tone(i)}" data-dwell={category.id}>
 					<legend class="display medium">{category.title}</legend>
 					{#each category.finalists as finalist (finalist.id)}
 						<label class="choice">
@@ -132,10 +160,25 @@
 							</span>
 						</label>
 					{/each}
+					<label class="choice pass">
+						<input
+							type="radio"
+							name="category-{category.id}"
+							value="skip"
+							checked={category.skipped}
+						/>
+						<span class="card">
+							<span class="initials" aria-hidden="true">?</span>
+							<span class="pass-text">
+								{m.vote_skip()}
+								<small>{m.vote_skip_hint()}</small>
+							</span>
+						</span>
+					</label>
 				</fieldset>
 			{/each}
 			<div class="wrap submit">
-				<button class="primary">{hasVoted ? m.vote_change() : m.vote_submit()}</button>
+				<button class="primary">{data.submitted ? m.vote_change() : m.vote_submit()}</button>
 				{#if form?.voteError}
 					<p role="alert">
 						{#if form.voteError === 'missing'}
@@ -159,6 +202,8 @@
 							<img src={category.choice.photoUrl} alt="" />
 						{/if}
 						{m.vote_your_choice({ name: category.choice.name })}
+					{:else if category.skipped}
+						{m.vote_skipped()}
 					{:else}
 						{m.vote_no_choice()}
 					{/if}
@@ -294,6 +339,50 @@
 		font: 1.5rem/1 var(--display);
 		text-transform: uppercase;
 		overflow-wrap: anywhere;
+	}
+	/* « Je passe » : carte plus légère, en pointillés, sans ombre. */
+	.pass .card {
+		min-height: 4rem;
+		background: color-mix(in srgb, var(--cream) 78%, transparent);
+		border-style: dashed;
+		box-shadow: none;
+	}
+	.pass .initials {
+		width: 2.75rem;
+		height: 2.75rem;
+		background: transparent;
+		border-style: dashed;
+	}
+	.pass-text {
+		display: grid;
+		gap: 0.1rem;
+		font-weight: 800;
+		line-height: 1.2;
+	}
+	.pass-text small {
+		font-size: 0.8rem;
+		opacity: 0.8;
+	}
+	.choice.pass input:checked + .card {
+		border-style: solid;
+	}
+	.how {
+		justify-self: start;
+		min-height: 0;
+		padding: 0;
+		font: 700 0.9rem var(--sans);
+		letter-spacing: normal;
+		text-transform: none;
+		text-decoration: underline 3px;
+		text-underline-offset: 0.2em;
+		background: none;
+		border: 0;
+		box-shadow: none;
+	}
+	.how:is(:hover, :active) {
+		transform: none;
+		box-shadow: none;
+		text-decoration-color: var(--accent);
 	}
 	.submit {
 		display: grid;

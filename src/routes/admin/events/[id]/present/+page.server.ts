@@ -3,6 +3,8 @@ import { categoryTitle } from '#lib/category-title.js';
 import { getLocale } from '#lib/paraglide/runtime.js';
 import { effectivePhase, getEvent } from '#lib/server/events.js';
 import { getResults } from '#lib/server/results.js';
+import { statText } from '#lib/server/stat-text.js';
+import { getCategoryStats, pickStats } from '#lib/server/stats.js';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ params, setHeaders }) => {
@@ -19,6 +21,7 @@ export const load: PageServerLoad = ({ params, setHeaders }) => {
 		name: finalist.name,
 		photoUrl: finalist.photo_path ? `/photos/${event.slug}/${finalist.photo_path}` : null
 	});
+	const stats = getCategoryStats(event.id);
 	return {
 		event: summary,
 		allowed: true as const,
@@ -29,7 +32,16 @@ export const load: PageServerLoad = ({ params, setHeaders }) => {
 			finalists: category.finalists
 				.map(toSlide)
 				.sort((a, b) => a.name.localeCompare(b.name, locale)),
-			winners: category.winners.map(toSlide)
+			winners: category.winners.map(toSlide),
+			// Seuls les faits choisis partent au client, déjà rédigés : 3 ou 4 tirés à chaque chargement.
+			stats: category.winners.length
+				? pickStats(
+						// L'égalité est déjà annoncée par le bandeau « Ex æquo ».
+						(stats.find((s) => s.categoryId === category.id)?.stats ?? []).filter(
+							(stat) => stat.key !== 'tie'
+						)
+					).map(statText)
+				: []
 		}))
 	};
 };

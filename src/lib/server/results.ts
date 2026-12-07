@@ -14,11 +14,15 @@ export interface CategoryResult extends CategoryRow {
 	finalists: FinalistResult[];
 	/** Tous les finalistes à égalité au maximum ; vide si personne n'a voté. */
 	winners: FinalistResult[];
+	/** Votes exprimés dans la catégorie. */
+	expressed: number;
+	/** Bulletins envoyés sans vote dans la catégorie (« je passe »). */
+	abstentions: number;
 }
 
 export interface Results {
 	categories: CategoryResult[];
-	/** Nombre d'invités ayant voté au moins une fois. */
+	/** Nombre d'invités ayant envoyé un bulletin, même entièrement passé. */
 	voters: number;
 }
 
@@ -39,12 +43,21 @@ export function getResults(eventId: number, database: Handle = db()): Results {
 		...finalist,
 		votes: counts.get(finalist.id) ?? 0
 	}));
-	const { voters } = database
-		.prepare(
-			`SELECT COUNT(DISTINCT v.voter_id) AS voters FROM votes v
-			 JOIN voters ON voters.id = v.voter_id WHERE voters.event_id = ?`
-		)
-		.get(eventId) as { voters: number };
+	const voters = database
+		.prepare('SELECT COUNT(*) FROM voters WHERE event_id = ? AND ballot_submitted_at IS NOT NULL')
+		.pluck()
+		.get(eventId) as number;
+	const expressed = new Map(
+		(
+			database
+				.prepare(
+					`SELECT v.category_id, COUNT(*) AS n FROM votes v
+					 JOIN categories c ON c.id = v.category_id
+					 WHERE c.event_id = ? GROUP BY v.category_id`
+				)
+				.all(eventId) as { category_id: number; n: number }[]
+		).map((row) => [row.category_id, row.n])
+	);
 
 	return {
 		voters,
@@ -54,10 +67,13 @@ export function getResults(eventId: number, database: Handle = db()): Results {
 				.filter((finalist) => finalist.category_id === category.id)
 				.sort((a, b) => b.votes - a.votes);
 			const max = ranked[0]?.votes ?? 0;
+			const count = expressed.get(category.id) ?? 0;
 			return {
 				...category,
 				finalists: ranked,
-				winners: max > 0 ? ranked.filter((finalist) => finalist.votes === max) : []
+				winners: max > 0 ? ranked.filter((finalist) => finalist.votes === max) : [],
+				expressed: count,
+				abstentions: Math.max(voters - count, 0)
 			};
 		})
 	};

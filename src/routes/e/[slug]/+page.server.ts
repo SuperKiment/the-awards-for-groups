@@ -7,7 +7,15 @@ import { field } from '#lib/server/form.js';
 import { MAX_NAME_LENGTH, listVoterNominations, proposeNominee } from '#lib/server/nominations.js';
 import { deletePhoto, savePhoto } from '#lib/server/photos.js';
 import { VOTER_COOKIE, getVoter, resolveVoter } from '#lib/server/voters.js';
-import { getVoterVotes, listFinalists, submitVotes } from '#lib/server/votes.js';
+import {
+	SKIP,
+	getVoterVotes,
+	hasSubmittedBallot,
+	listFinalists,
+	recordDwell,
+	submitVotes,
+	type Choice
+} from '#lib/server/votes.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, url, cookies }) => {
@@ -19,6 +27,8 @@ export const load: PageServerLoad = async ({ params, url, cookies }) => {
 	const hasVote = phase === 'voting' || phase === 'closed' || phase === 'reveal';
 	const finalists = hasVote ? listFinalists(event.id) : [];
 	const votes = hasVote ? getVoterVotes(voter) : {};
+	// Bulletin déjà envoyé : une catégorie sans vote a été passée.
+	const submitted = hasVote && hasSubmittedBallot(voter);
 	const toChoice = (finalist: (typeof finalists)[number]) => ({
 		id: finalist.id,
 		name: finalist.name,
@@ -28,6 +38,8 @@ export const load: PageServerLoad = async ({ params, url, cookies }) => {
 		name: event.name,
 		phase,
 		maxNameLength: MAX_NAME_LENGTH,
+		slug: event.slug,
+		submitted,
 		// Un invité ne reçoit que ses propres propositions, jamais celles des autres.
 		categories:
 			phase === 'nominations'
@@ -58,11 +70,13 @@ export const load: PageServerLoad = async ({ params, url, cookies }) => {
 		ballot: hasVote
 			? listCategories(event.id).map((category) => {
 					const options = finalists.filter((f) => f.category_id === category.id).map(toChoice);
+					const choice = options.find((o) => o.id === votes[category.id]) ?? null;
 					return {
 						id: category.id,
 						title: categoryTitle(category, getLocale()),
 						finalists: phase === 'voting' ? options : [],
-						choice: options.find((o) => o.id === votes[category.id]) ?? null
+						choice,
+						skipped: submitted && !choice
 					};
 				})
 			: [],
@@ -105,12 +119,19 @@ export const actions: Actions = {
 		if (!event || !voter) error(404);
 
 		const form = await request.formData();
-		const choices: Record<number, number> = {};
+		const choices: Record<number, Choice> = {};
+		const dwell: Record<number, number> = {};
 		for (const category of listCategories(event.id)) {
-			choices[category.id] = Number(field(form, `category-${category.id}`));
+			const value = field(form, `category-${category.id}`);
+			choices[category.id] = value === SKIP ? SKIP : Number(value);
+			// Temps de lecture mesuré côté client (absent sans JS).
+			dwell[category.id] = Number(field(form, `dwell-${category.id}`));
 		}
 		const result = submitVotes(event, voter, choices);
-		if (result.ok) return { voted: true };
+		if (result.ok) {
+			recordDwell(voter, dwell);
+			return { voted: true };
+		}
 		if (result.reason === 'missing') {
 			const missing = listCategories(event.id)
 				.filter((category) => result.categoryIds.includes(category.id))
