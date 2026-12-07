@@ -73,7 +73,7 @@
 	"admin_error_not_found": "Element nicht gefunden.",
 	"event_phase_draft": "Diese Veranstaltung ist noch nicht geöffnet.",
 	"event_phase_nominations": "Die Nominierungen sind geöffnet.",
-	"event_phase_voting": "Die Abstimmung ist bald hier verfügbar.",
+	"event_phase_voting": "Die Abstimmung ist geöffnet.",
 	"event_phase_closed": "Die Abstimmung ist beendet.",
 	"event_share": "Lade deine Freunde mit diesem QR-Code ein",
 	"event_language": "Sprache",
@@ -118,5 +118,15 @@
 	"admin_error_photo_invalid": "Das Foto muss ein JPEG-, PNG- oder WebP-Bild sein.",
 	"admin_error_photo_too_large": "Das Foto ist zu groß (maximal 3 MB).",
 	"admin_error_name_too_long": "Der Name darf höchstens {max} Zeichen lang sein.",
-	"admin_error_invalid_merge": "Zusammenführen nicht möglich: Wähle einen anderen Nominierten derselben Kategorie."
+	"admin_error_invalid_merge": "Zusammenführen nicht möglich: Wähle einen anderen Nominierten derselben Kategorie.",
+	"vote_intro": "Wähle in jeder Kategorie einen Finalisten.",
+	"vote_deadline": "Ende der Abstimmung: {deadline} (Pariser Zeit)",
+	"vote_submit": "Meine Stimmen abgeben",
+	"vote_change": "Meine Stimmen ändern",
+	"vote_saved": "Deine Stimmen wurden gespeichert.",
+	"vote_error_missing": "Es fehlt eine Auswahl für: {categories}",
+	"vote_error_wrong_phase": "Die Abstimmung ist beendet.",
+	"vote_error_invalid_choice": "Ungültige Auswahl, bitte lade die Seite neu.",
+	"vote_your_choice": "Deine Stimme: {name}",
+	"vote_no_choice": "Du hast in dieser Kategorie nicht abgestimmt."
 }

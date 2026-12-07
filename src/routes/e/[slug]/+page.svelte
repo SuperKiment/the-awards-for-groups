@@ -17,6 +17,22 @@
 		not_found: () => m.nominations_error_not_found()
 	};
 
+	const voteErrors: Record<string, () => string> = {
+		wrong_phase: () => m.vote_error_wrong_phase(),
+		invalid_choice: () => m.vote_error_invalid_choice(),
+		unknown_voter: () => m.nominations_error_not_found()
+	};
+
+	const initials = (name: string) =>
+		name
+			.split(/\s+/)
+			.slice(0, 2)
+			.map((word) => word[0])
+			.join('')
+			.toUpperCase();
+
+	const hasVoted = $derived(data.ballot.some((category) => category.choice));
+
 	const phaseMessages = {
 		draft: () => m.event_phase_draft(),
 		nominations: () => m.event_phase_nominations(),
@@ -77,6 +93,64 @@
 				</form>
 			</section>
 		{/each}
+	{:else if data.phase === 'voting'}
+		<p>{m.vote_intro()}</p>
+		{#if data.voteDeadline}
+			<p class="deadline">{m.vote_deadline({ deadline: data.voteDeadline })}</p>
+		{/if}
+		<form method="POST" action="?/vote" use:enhance class="ballot">
+			{#each data.ballot as category (category.id)}
+				<fieldset class="category">
+					<legend>{category.title}</legend>
+					{#each category.finalists as finalist (finalist.id)}
+						<label class="card">
+							<input
+								type="radio"
+								name="category-{category.id}"
+								value={finalist.id}
+								checked={category.choice?.id === finalist.id}
+							/>
+							<span class="card-body">
+								{#if finalist.photoUrl}
+									<img src={finalist.photoUrl} alt="" />
+								{:else}
+									<span class="initials" aria-hidden="true">{initials(finalist.name)}</span>
+								{/if}
+								<span class="card-name">{finalist.name}</span>
+							</span>
+						</label>
+					{/each}
+				</fieldset>
+			{/each}
+			<button class="submit">{hasVoted ? m.vote_change() : m.vote_submit()}</button>
+			{#if form?.voteError}
+				<p role="alert">
+					{#if form.voteError === 'missing'}
+						{m.vote_error_missing({ categories: form.missing?.join(', ') ?? '' })}
+					{:else}
+						{voteErrors[form.voteError]()}
+					{/if}
+				</p>
+			{:else if form?.voted}
+				<p role="status">{m.vote_saved()}</p>
+			{/if}
+		</form>
+	{:else if data.phase === 'closed' || data.phase === 'reveal'}
+		{#each data.ballot as category (category.id)}
+			<section class="category">
+				<h2>{category.title}</h2>
+				<p class="mine">
+					{#if category.choice}
+						{#if category.choice.photoUrl}
+							<img src={category.choice.photoUrl} alt="" />
+						{/if}
+						{m.vote_your_choice({ name: category.choice.name })}
+					{:else}
+						{m.vote_no_choice()}
+					{/if}
+				</p>
+			</section>
+		{/each}
 	{/if}
 
 	<section>
@@ -132,6 +206,75 @@
 	label {
 		display: grid;
 		gap: 0.5rem;
+	}
+	.deadline {
+		font-weight: bold;
+	}
+	fieldset.category {
+		margin-inline: 0;
+		min-width: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+	legend {
+		padding: 0 0.25rem;
+		font-weight: bold;
+	}
+	.card {
+		position: relative;
+		gap: 0;
+	}
+	/* Radio masqué visuellement mais focalisable ; la carte entière est la zone de tap. */
+	.card input {
+		position: absolute;
+		opacity: 0;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		cursor: pointer;
+	}
+	.card-body {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		min-height: 4.5rem;
+		padding: 0.5rem;
+		border: 2px solid #ccc;
+		border-radius: 0.5rem;
+	}
+	.card input:checked + .card-body {
+		border-color: #1a56db;
+		background: #e8f0fe;
+	}
+	.card input:focus-visible + .card-body {
+		outline: 2px solid #1a56db;
+		outline-offset: 2px;
+	}
+	.card img,
+	.initials {
+		flex: none;
+		width: 3.5rem;
+		height: 3.5rem;
+		border-radius: 0.4rem;
+	}
+	.card img {
+		object-fit: cover;
+	}
+	.initials {
+		display: grid;
+		place-items: center;
+		background: #ddd;
+		font-weight: bold;
+	}
+	.card-name {
+		font-size: 1.1rem;
+		text-align: left;
+	}
+	.submit {
+		margin-top: 1rem;
+		padding: 0.9rem;
+		font-weight: bold;
 	}
 	input {
 		font: inherit;

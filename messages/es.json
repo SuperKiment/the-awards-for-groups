@@ -73,7 +73,7 @@
 	"admin_error_not_found": "Elemento no encontrado.",
 	"event_phase_draft": "Este evento aún no está abierto.",
 	"event_phase_nominations": "Las nominaciones están abiertas.",
-	"event_phase_voting": "La votación estará disponible aquí pronto.",
+	"event_phase_voting": "La votación está abierta.",
 	"event_phase_closed": "La votación está cerrada.",
 	"event_share": "Invita a tus amigos con este código QR",
 	"event_language": "Idioma",
@@ -118,5 +118,15 @@
 	"admin_error_photo_invalid": "La foto debe ser una imagen JPEG, PNG o WebP.",
 	"admin_error_photo_too_large": "La foto es demasiado pesada (máximo 3 MB).",
 	"admin_error_name_too_long": "El nombre no debe superar {max} caracteres.",
-	"admin_error_invalid_merge": "Fusión imposible: elige otro nominado de la misma categoría."
+	"admin_error_invalid_merge": "Fusión imposible: elige otro nominado de la misma categoría.",
+	"vote_intro": "Elige un finalista en cada categoría.",
+	"vote_deadline": "Fin de la votación: {deadline} (hora de París)",
+	"vote_submit": "Enviar mis votos",
+	"vote_change": "Modificar mis votos",
+	"vote_saved": "Tus votos se han guardado.",
+	"vote_error_missing": "Falta una elección en: {categories}",
+	"vote_error_wrong_phase": "La votación ha terminado.",
+	"vote_error_invalid_choice": "Elección no válida, recarga la página.",
+	"vote_your_choice": "Tu voto: {name}",
+	"vote_no_choice": "No votaste en esta categoría."
 }

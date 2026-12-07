@@ -73,7 +73,7 @@
 	"admin_error_not_found": "Item not found.",
 	"event_phase_draft": "This event is not open yet.",
 	"event_phase_nominations": "Nominations are open.",
-	"event_phase_voting": "Voting will be available here soon.",
+	"event_phase_voting": "Voting is open.",
 	"event_phase_closed": "Voting is closed.",
 	"event_share": "Invite your friends with this QR code",
 	"event_language": "Language",
@@ -118,5 +118,15 @@
 	"admin_error_photo_invalid": "The photo must be a JPEG, PNG or WebP image.",
 	"admin_error_photo_too_large": "The photo is too large (3 MB maximum).",
 	"admin_error_name_too_long": "The name must not exceed {max} characters.",
-	"admin_error_invalid_merge": "Cannot merge: choose another nominee of the same category."
+	"admin_error_invalid_merge": "Cannot merge: choose another nominee of the same category.",
+	"vote_intro": "Pick one finalist in each category.",
+	"vote_deadline": "Voting ends: {deadline} (Paris time)",
+	"vote_submit": "Submit my votes",
+	"vote_change": "Change my votes",
+	"vote_saved": "Your votes are saved.",
+	"vote_error_missing": "A choice is missing for: {categories}",
+	"vote_error_wrong_phase": "Voting is closed.",
+	"vote_error_invalid_choice": "Invalid choice, please reload the page.",
+	"vote_your_choice": "Your vote: {name}",
+	"vote_no_choice": "You did not vote in this category."
 }
