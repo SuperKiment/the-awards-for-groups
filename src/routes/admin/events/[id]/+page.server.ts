@@ -27,8 +27,10 @@ function eventId(params: { id: string }): number {
 	return id;
 }
 
-const titles = (form: FormData) =>
-	Object.fromEntries(translationLocales.map((locale) => [locale, field(form, `title_${locale}`)]));
+const translations = (form: FormData, name: string) =>
+	Object.fromEntries(
+		translationLocales.map((locale) => [locale, field(form, `${name}_${locale}`)])
+	);
 
 export const load: PageServerLoad = async ({ params, url }) => {
 	const event = getEvent(eventId(params))!;
@@ -48,7 +50,9 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		categories: listCategories(event.id).map((c) => ({
 			id: c.id,
 			title: c.title,
-			translations: JSON.parse(c.title_i18n) as Record<string, string>
+			translations: JSON.parse(c.title_i18n) as Record<string, string>,
+			description: c.description,
+			descriptionTranslations: JSON.parse(c.description_i18n) as Record<string, string>
 		})),
 		publicUrl,
 		qrSvg: await QRCode.toString(publicUrl, { type: 'svg' }),
@@ -74,14 +78,26 @@ export const actions: Actions = {
 
 	addCategory: async ({ params, request }) => {
 		const form = await request.formData();
-		const result = addCategory(eventId(params), field(form, 'title'), titles(form));
+		const result = addCategory(
+			eventId(params),
+			field(form, 'title'),
+			translations(form, 'title'),
+			field(form, 'description'),
+			translations(form, 'description')
+		);
 		if (!result.ok) return fail(400, { error: result.reason });
 	},
 
 	updateCategory: async ({ params, request }) => {
 		eventId(params);
 		const form = await request.formData();
-		const result = updateCategory(Number(field(form, 'id')), field(form, 'title'), titles(form));
+		const result = updateCategory(
+			Number(field(form, 'id')),
+			field(form, 'title'),
+			translations(form, 'title'),
+			field(form, 'description'),
+			translations(form, 'description')
+		);
 		if (!result.ok) return fail(400, { error: result.reason });
 	},
 

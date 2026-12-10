@@ -142,6 +142,7 @@
 				{#each data.categories as category (category.id)}
 					<li class="category">
 						<strong>{category.title}</strong>
+						{#if category.description}<small>{category.description}</small>{/if}
 						{#if editable}
 							<div class="row">
 								{#each [{ direction: 'up', label: m.admin_category_up() }, { direction: 'down', label: m.admin_category_down() }] as move (move.direction)}
@@ -187,7 +188,13 @@
 {#snippet categoryForm(
 	action: string,
 	submitLabel: string,
-	category?: { id: number; title: string; translations: Record<string, string> }
+	category?: {
+		id: number;
+		title: string;
+		translations: Record<string, string>;
+		description: string;
+		descriptionTranslations: Record<string, string>;
+	}
 )}
 	<form method="POST" action="?/{action}">
 		{#if category}
@@ -201,6 +208,19 @@
 			<label>
 				{m.admin_category_title()} ({localeNames[locale as Locale]})
 				<input name="title_{locale}" value={category?.translations[locale] ?? ''} />
+			</label>
+		{/each}
+		<label>
+			{m.admin_category_description()} ({localeNames.fr})
+			<input name="description" value={category?.description ?? ''} />
+		</label>
+		{#each data.translationLocales as locale (locale)}
+			<label>
+				{m.admin_category_description()} ({localeNames[locale as Locale]})
+				<input
+					name="description_{locale}"
+					value={category?.descriptionTranslations[locale] ?? ''}
+				/>
 			</label>
 		{/each}
 		<button>{submitLabel}</button>

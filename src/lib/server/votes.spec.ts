@@ -44,7 +44,7 @@ beforeEach(() => {
 	migrate(database, 'migrations');
 	eventId = createEvent('Soirée', database).id;
 	categories = ['Drôle', 'Gentil'].map(
-		(title) => (addCategory(eventId, title, {}, database) as { id: number }).id
+		(title) => (addCategory(eventId, title, {}, '', {}, database) as { id: number }).id
 	);
 	finalists = {};
 	for (const id of categories) finalists[id] = [nominee(id, 'A'), nominee(id, 'B')];
@@ -196,7 +196,7 @@ describe('recordDwell', () => {
 
 	it("ignore les catégories d'un autre événement", () => {
 		const other = createEvent('Autre', database).id;
-		const foreign = (addCategory(other, 'X', {}, database) as { id: number }).id;
+		const foreign = (addCategory(other, 'X', {}, '', {}, database) as { id: number }).id;
 		const voter = newVoter();
 
 		recordDwell(voter, { [foreign]: 1000 }, database);
