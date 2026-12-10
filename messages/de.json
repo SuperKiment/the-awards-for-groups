@@ -42,6 +42,7 @@
 	"admin_categories_empty": "Noch keine Kategorien.",
 	"admin_categories_locked": "Kategorien können nur in der Entwurfsphase bearbeitet werden.",
 	"admin_category_title": "Titel",
+	"admin_category_description": "Beschreibung (optional)",
 	"admin_category_add": "Kategorie hinzufügen",
 	"admin_category_save": "Speichern",
 	"admin_category_delete": "Löschen",

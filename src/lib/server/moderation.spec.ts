@@ -63,8 +63,8 @@ beforeEach(() => {
 	database.pragma('foreign_keys = ON');
 	migrate(database, 'migrations');
 	({ id: eventId, slug } = createEvent('Soirée', database));
-	cat = (addCategory(eventId, 'Drôle', {}, database) as { id: number }).id;
-	other = (addCategory(eventId, 'Gentil', {}, database) as { id: number }).id;
+	cat = (addCategory(eventId, 'Drôle', {}, '', {}, database) as { id: number }).id;
+	other = (addCategory(eventId, 'Gentil', {}, '', {}, database) as { id: number }).id;
 	setPhase(eventId, 'nominations', database);
 });
 

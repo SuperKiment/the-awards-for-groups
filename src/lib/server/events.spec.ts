@@ -126,7 +126,7 @@ describe('deleteEvent', () => {
 
 	it('supprime l’événement, ses catégories et son dossier de photos', () => {
 		const { slug } = getEvent(eventId, database)!;
-		addCategory(eventId, 'Drôle', {}, database);
+		addCategory(eventId, 'Drôle', {}, '', {}, database);
 		mkdirSync(join(uploads, slug));
 		writeFileSync(join(uploads, slug, 'a.jpg'), 'x');
 
@@ -145,51 +145,64 @@ describe('deleteEvent', () => {
 
 describe('catégories', () => {
 	it('ajoute en fin de liste avec traductions non vides seulement', () => {
-		const result = addCategory(eventId, ' Drôle ', { en: 'Funny', es: ' ', de: '' }, database);
+		const result = addCategory(
+			eventId,
+			' Drôle ',
+			{ en: 'Funny', es: ' ', de: '' },
+			' Celui qui fait rire ',
+			{ en: ' The funny one ', it: ' ' },
+			database
+		);
 
 		expect(result).toEqual({ ok: true, id: expect.any(Number) as number });
 		expect(listCategories(eventId, database)[0]).toMatchObject({
 			title: 'Drôle',
-			title_i18n: '{"en":"Funny"}'
+			title_i18n: '{"en":"Funny"}',
+			description: 'Celui qui fait rire',
+			description_i18n: '{"en":"The funny one"}'
 		});
 	});
 
 	it('conserve l’ordre d’ajout', () => {
-		addCategory(eventId, 'A', {}, database);
-		addCategory(eventId, 'B', {}, database);
+		addCategory(eventId, 'A', {}, '', {}, database);
+		addCategory(eventId, 'B', {}, '', {}, database);
 
 		expect(titles(eventId)).toEqual(['A', 'B']);
 	});
 
 	it('refuse un titre français vide', () => {
-		expect(addCategory(eventId, ' ', {}, database)).toEqual({
+		expect(addCategory(eventId, ' ', {}, '', {}, database)).toEqual({
 			ok: false,
 			reason: 'title_required'
 		});
 	});
 
 	it('modifie une catégorie', () => {
-		const result = addCategory(eventId, 'A', {}, database);
+		const result = addCategory(eventId, 'A', {}, '', {}, database);
 		const id = (result as { id: number }).id;
 
-		expect(updateCategory(id, 'A2', { it: 'Il più' }, database)).toEqual({ ok: true });
+		expect(
+			updateCategory(id, 'A2', { it: 'Il più' }, 'Desc', { it: 'Descrizione' }, database)
+		).toEqual({ ok: true });
 		expect(listCategories(eventId, database)[0]).toMatchObject({
 			title: 'A2',
-			title_i18n: '{"it":"Il più"}'
+			title_i18n: '{"it":"Il più"}',
+			description: 'Desc',
+			description_i18n: '{"it":"Descrizione"}'
 		});
 	});
 
 	it('supprime une catégorie', () => {
-		const id = (addCategory(eventId, 'A', {}, database) as { id: number }).id;
+		const id = (addCategory(eventId, 'A', {}, '', {}, database) as { id: number }).id;
 
 		expect(deleteCategory(id, database)).toEqual({ ok: true });
 		expect(titles(eventId)).toEqual([]);
 	});
 
 	it('déplace vers le haut et vers le bas, sans effet aux extrémités', () => {
-		const a = (addCategory(eventId, 'A', {}, database) as { id: number }).id;
-		const b = (addCategory(eventId, 'B', {}, database) as { id: number }).id;
-		addCategory(eventId, 'C', {}, database);
+		const a = (addCategory(eventId, 'A', {}, '', {}, database) as { id: number }).id;
+		const b = (addCategory(eventId, 'B', {}, '', {}, database) as { id: number }).id;
+		addCategory(eventId, 'C', {}, '', {}, database);
 
 		moveCategory(b, 'up', database);
 		expect(titles(eventId)).toEqual(['B', 'A', 'C']);
@@ -201,8 +214,8 @@ describe('catégories', () => {
 
 	it('ne déplace pas entre événements', () => {
 		const other = createEvent('Autre', database).id;
-		const a = (addCategory(eventId, 'A', {}, database) as { id: number }).id;
-		addCategory(other, 'Z', {}, database);
+		const a = (addCategory(eventId, 'A', {}, '', {}, database) as { id: number }).id;
+		addCategory(other, 'Z', {}, '', {}, database);
 
 		moveCategory(a, 'down', database);
 
@@ -211,28 +224,34 @@ describe('catégories', () => {
 	});
 
 	it('refuse toute modification hors brouillon', () => {
-		const id = (addCategory(eventId, 'A', {}, database) as { id: number }).id;
+		const id = (addCategory(eventId, 'A', {}, '', {}, database) as { id: number }).id;
 		setPhase(eventId, 'nominations', database);
 
 		const locked = { ok: false, reason: 'locked' };
-		expect(addCategory(eventId, 'B', {}, database)).toEqual(locked);
-		expect(updateCategory(id, 'A2', {}, database)).toEqual(locked);
+		expect(addCategory(eventId, 'B', {}, '', {}, database)).toEqual(locked);
+		expect(updateCategory(id, 'A2', {}, '', {}, database)).toEqual(locked);
 		expect(deleteCategory(id, database)).toEqual(locked);
 		expect(moveCategory(id, 'down', database)).toEqual(locked);
 		expect(titles(eventId)).toEqual(['A']);
 	});
 
 	it('autorise de nouveau les modifications après retour en brouillon', () => {
-		addCategory(eventId, 'A', {}, database);
+		addCategory(eventId, 'A', {}, '', {}, database);
 		setPhase(eventId, 'nominations', database);
 		setPhase(eventId, 'draft', database);
 
-		expect(addCategory(eventId, 'B', {}, database).ok).toBe(true);
+		expect(addCategory(eventId, 'B', {}, '', {}, database).ok).toBe(true);
 	});
 
 	it('signale une catégorie ou un événement inconnu', () => {
-		expect(addCategory(9999, 'A', {}, database)).toEqual({ ok: false, reason: 'not_found' });
-		expect(updateCategory(9999, 'A', {}, database)).toEqual({ ok: false, reason: 'not_found' });
+		expect(addCategory(9999, 'A', {}, '', {}, database)).toEqual({
+			ok: false,
+			reason: 'not_found'
+		});
+		expect(updateCategory(9999, 'A', {}, '', {}, database)).toEqual({
+			ok: false,
+			reason: 'not_found'
+		});
 		expect(deleteCategory(9999, database)).toEqual({ ok: false, reason: 'not_found' });
 		expect(moveCategory(9999, 'up', database)).toEqual({ ok: false, reason: 'not_found' });
 	});
@@ -240,7 +259,7 @@ describe('catégories', () => {
 
 describe('setPhase', () => {
 	beforeEach(() => {
-		addCategory(eventId, 'A', {}, database);
+		addCategory(eventId, 'A', {}, '', {}, database);
 	});
 
 	it('avance phase par phase puis recule', () => {
@@ -278,7 +297,7 @@ describe('setPhase', () => {
 	});
 
 	it('refuse de passer au vote tant qu’une catégorie a moins de 2 finalistes non masqués', () => {
-		const second = (addCategory(eventId, 'B', {}, database) as { id: number }).id;
+		const second = (addCategory(eventId, 'B', {}, '', {}, database) as { id: number }).id;
 		const [first] = listCategories(eventId, database);
 		setPhase(eventId, 'nominations', database);
 		const nominee = database.prepare(

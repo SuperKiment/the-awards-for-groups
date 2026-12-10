@@ -42,6 +42,7 @@
 	"admin_categories_empty": "Aún no hay categorías.",
 	"admin_categories_locked": "Las categorías solo se pueden editar en la fase de borrador.",
 	"admin_category_title": "Título",
+	"admin_category_description": "Descripción (opcional)",
 	"admin_category_add": "Añadir categoría",
 	"admin_category_save": "Guardar",
 	"admin_category_delete": "Eliminar",

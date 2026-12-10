@@ -24,6 +24,10 @@ export interface CategoryRow {
 	title: string;
 	/** JSON `{ "en": "…" }` ; seules les traductions non vides sont stockées. */
 	title_i18n: string;
+	/** Description courte, vide si absente. */
+	description: string;
+	/** JSON `{ "en": "…" }`, comme `title_i18n`. */
+	description_i18n: string;
 }
 
 type Failure<Reason extends string> = { ok: false; reason: Reason };
@@ -130,12 +134,12 @@ export function listCategories(eventId: number, database: Handle = db()): Catego
 		.all(eventId) as CategoryRow[];
 }
 
-const i18nJson = (titleI18n: Record<string, string>) =>
+const i18nJson = (translations: Record<string, string>) =>
 	JSON.stringify(
 		Object.fromEntries(
-			Object.entries(titleI18n)
-				.map(([locale, title]) => [locale, title.trim()])
-				.filter(([, title]) => title)
+			Object.entries(translations)
+				.map(([locale, text]) => [locale, text.trim()])
+				.filter(([, text]) => text)
 		)
 	);
 
@@ -152,6 +156,8 @@ export function addCategory(
 	eventId: number,
 	title: string,
 	titleI18n: Record<string, string>,
+	description: string,
+	descriptionI18n: Record<string, string>,
 	database: Handle = db()
 ): { ok: true; id: number } | Failure<'not_found' | 'locked' | 'title_required'> {
 	const event = getEvent(eventId, database);
@@ -160,9 +166,16 @@ export function addCategory(
 	if (!title.trim()) return { ok: false, reason: 'title_required' };
 	const { lastInsertRowid } = database
 		.prepare(
-			'INSERT INTO categories (event_id, position, title, title_i18n) VALUES (?, (SELECT COALESCE(MAX(position), 0) + 1 FROM categories WHERE event_id = ?), ?, ?)'
+			'INSERT INTO categories (event_id, position, title, title_i18n, description, description_i18n) VALUES (?, (SELECT COALESCE(MAX(position), 0) + 1 FROM categories WHERE event_id = ?), ?, ?, ?, ?)'
 		)
-		.run(eventId, eventId, title.trim(), i18nJson(titleI18n));
+		.run(
+			eventId,
+			eventId,
+			title.trim(),
+			i18nJson(titleI18n),
+			description.trim(),
+			i18nJson(descriptionI18n)
+		);
 	return { ok: true, id: Number(lastInsertRowid) };
 }
 
@@ -170,6 +183,8 @@ export function updateCategory(
 	id: number,
 	title: string,
 	titleI18n: Record<string, string>,
+	description: string,
+	descriptionI18n: Record<string, string>,
 	database: Handle = db()
 ): CategoryResult | Failure<'title_required'> {
 	const category = categoryContext(id, database);
@@ -177,8 +192,10 @@ export function updateCategory(
 	if (category.phase !== 'draft') return { ok: false, reason: 'locked' };
 	if (!title.trim()) return { ok: false, reason: 'title_required' };
 	database
-		.prepare('UPDATE categories SET title = ?, title_i18n = ? WHERE id = ?')
-		.run(title.trim(), i18nJson(titleI18n), id);
+		.prepare(
+			'UPDATE categories SET title = ?, title_i18n = ?, description = ?, description_i18n = ? WHERE id = ?'
+		)
+		.run(title.trim(), i18nJson(titleI18n), description.trim(), i18nJson(descriptionI18n), id);
 	return { ok: true };
 }
 

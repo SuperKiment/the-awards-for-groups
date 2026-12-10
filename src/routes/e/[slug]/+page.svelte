@@ -84,6 +84,7 @@
 		{#each data.categories as category, i (category.id)}
 			<section class="block {tone(i)}">
 				<h2 class="display medium">{category.title}</h2>
+				{#if category.description}<p class="category-description">{category.description}</p>{/if}
 				{#if category.proposal}
 					<p class="mine card">
 						{#if category.proposal.photoUrl}
@@ -142,6 +143,7 @@
 			{#each data.ballot as category, i (category.id)}
 				<fieldset class="block {tone(i)}" data-dwell={category.id}>
 					<legend class="display medium">{category.title}</legend>
+					{#if category.description}<p class="category-description">{category.description}</p>{/if}
 					{#each category.finalists as finalist (finalist.id)}
 						<label class="choice">
 							<input
@@ -237,6 +239,11 @@
 	.block {
 		display: grid;
 		gap: 1.25rem;
+	}
+	.category-description {
+		margin: 0;
+		font-size: 0.95rem;
+		opacity: 0.75;
 	}
 	.mine {
 		display: flex;

@@ -42,6 +42,7 @@
 	"admin_categories_empty": "Aucune catégorie.",
 	"admin_categories_locked": "Les catégories ne sont modifiables qu'en phase brouillon.",
 	"admin_category_title": "Titre",
+	"admin_category_description": "Description (facultative)",
 	"admin_category_add": "Ajouter la catégorie",
 	"admin_category_save": "Enregistrer",
 	"admin_category_delete": "Supprimer",

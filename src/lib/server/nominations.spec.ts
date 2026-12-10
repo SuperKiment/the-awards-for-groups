@@ -41,8 +41,8 @@ beforeEach(() => {
 	database.pragma('foreign_keys = ON');
 	migrate(database, 'migrations');
 	({ id: eventId, slug } = createEvent('Soirée', database));
-	funny = (addCategory(eventId, 'Drôle', {}, database) as { id: number }).id;
-	kind = (addCategory(eventId, 'Gentil', {}, database) as { id: number }).id;
+	funny = (addCategory(eventId, 'Drôle', {}, '', {}, database) as { id: number }).id;
+	kind = (addCategory(eventId, 'Gentil', {}, '', {}, database) as { id: number }).id;
 	setPhase(eventId, 'nominations', database);
 });
 
@@ -162,7 +162,7 @@ describe('proposeNominee', () => {
 
 	it('refuse une catégorie d’un autre événement ou inconnue', () => {
 		const other = createEvent('Autre', database).id;
-		const foreign = (addCategory(other, 'Z', {}, database) as { id: number }).id;
+		const foreign = (addCategory(other, 'Z', {}, '', {}, database) as { id: number }).id;
 
 		expect(propose(newVoter(), foreign, 'Paul')).toEqual({ ok: false, reason: 'not_found' });
 		expect(propose(newVoter(), 9999, 'Paul')).toEqual({ ok: false, reason: 'not_found' });

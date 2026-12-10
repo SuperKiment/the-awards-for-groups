@@ -43,7 +43,7 @@ beforeEach(() => {
 	migrate(database, 'migrations');
 	eventId = createEvent('Soirée', database).id;
 	categories = ['Drôle', 'Gentil'].map(
-		(title) => (addCategory(eventId, title, {}, database) as { id: number }).id
+		(title) => (addCategory(eventId, title, {}, '', {}, database) as { id: number }).id
 	);
 	finalists = {};
 	for (const id of categories) {

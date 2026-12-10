@@ -42,6 +42,7 @@
 	"admin_categories_empty": "Nessuna categoria.",
 	"admin_categories_locked": "Le categorie sono modificabili solo nella fase bozza.",
 	"admin_category_title": "Titolo",
+	"admin_category_description": "Descrizione (facoltativa)",
 	"admin_category_add": "Aggiungi categoria",
 	"admin_category_save": "Salva",
 	"admin_category_delete": "Elimina",

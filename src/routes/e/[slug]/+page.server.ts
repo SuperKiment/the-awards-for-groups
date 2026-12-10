@@ -1,6 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
 import QRCode from 'qrcode';
-import { categoryTitle } from '#lib/category-title.js';
+import { categoryDescription, categoryTitle } from '#lib/category-title.js';
 import { getLocale } from '#lib/paraglide/runtime.js';
 import { effectivePhase, getEventBySlug, listCategories } from '#lib/server/events.js';
 import { field } from '#lib/server/form.js';
@@ -48,6 +48,7 @@ export const load: PageServerLoad = async ({ params, url, cookies }) => {
 						return {
 							id: category.id,
 							title: categoryTitle(category, getLocale()),
+							description: categoryDescription(category, getLocale()),
 							proposal: proposal && {
 								name: proposal.name,
 								photoUrl: proposal.photo_path
@@ -74,6 +75,7 @@ export const load: PageServerLoad = async ({ params, url, cookies }) => {
 					return {
 						id: category.id,
 						title: categoryTitle(category, getLocale()),
+						description: categoryDescription(category, getLocale()),
 						finalists: phase === 'voting' ? options : [],
 						choice,
 						skipped: submitted && !choice

@@ -42,6 +42,7 @@
 	"admin_categories_empty": "No categories yet.",
 	"admin_categories_locked": "Categories can only be edited during the draft phase.",
 	"admin_category_title": "Title",
+	"admin_category_description": "Description (optional)",
 	"admin_category_add": "Add category",
 	"admin_category_save": "Save",
 	"admin_category_delete": "Delete",
