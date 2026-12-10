@@ -259,5 +259,6 @@
 	"stat_oldest_vote": "Älteste noch gültige Stimme: {time}",
 	"stat_most_hesitant": "Die Kategorie mit dem meisten Zögern des Abends!",
 	"stat_fastest": "Die am schnellsten gewählte Kategorie!",
-	"stat_busiest_nominations": "Die umkämpfteste Kategorie der Nominierungen!"
+	"stat_busiest_nominations": "Die umkämpfteste Kategorie der Nominierungen!",
+	"category_disclaimer": "Preis mit einem dicken Augenzwinkern verliehen"
 }

@@ -85,6 +85,7 @@
 			<section class="block {tone(i)}">
 				<h2 class="display medium">{category.title}</h2>
 				{#if category.description}<p class="category-description">{category.description}</p>{/if}
+				<p class="category-description disclaimer">{m.category_disclaimer()}</p>
 				{#if category.proposal}
 					<p class="mine card">
 						{#if category.proposal.photoUrl}
@@ -144,6 +145,7 @@
 				<fieldset class="block {tone(i)}" data-dwell={category.id}>
 					<legend class="display medium">{category.title}</legend>
 					{#if category.description}<p class="category-description">{category.description}</p>{/if}
+					<p class="category-description disclaimer">{m.category_disclaimer()}</p>
 					{#each category.finalists as finalist (finalist.id)}
 						<label class="choice">
 							<input
@@ -244,6 +246,9 @@
 		margin: 0;
 		font-size: 1.2rem;
 		opacity: 0.85;
+	}
+	.disclaimer {
+		color: var(--fg);
 	}
 	.mine {
 		display: flex;

@@ -259,5 +259,6 @@
 	"stat_oldest_vote": "Voto più vecchio ancora valido: {time}",
 	"stat_most_hesitant": "La categoria più indecisa della serata!",
 	"stat_fastest": "La categoria votata più in fretta!",
-	"stat_busiest_nominations": "La categoria più contesa delle nomination!"
+	"stat_busiest_nominations": "La categoria più contesa delle nomination!",
+	"category_disclaimer": "Premio assegnato con tanta autoironia"
 }

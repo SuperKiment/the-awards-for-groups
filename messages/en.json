@@ -259,5 +259,6 @@
 	"stat_oldest_vote": "Oldest vote still standing: {time}",
 	"stat_most_hesitant": "The most hesitant category of the night!",
 	"stat_fastest": "The fastest-voted category!",
-	"stat_busiest_nominations": "The most contested category in the nominations!"
+	"stat_busiest_nominations": "The most contested category in the nominations!",
+	"category_disclaimer": "Award given with a big pinch of salt"
 }
