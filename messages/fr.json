@@ -259,5 +259,6 @@
 	"stat_oldest_vote": "Plus ancien vote encore valable : {time}",
 	"stat_most_hesitant": "La catégorie la plus hésitante de la soirée !",
 	"stat_fastest": "La catégorie la plus vite votée !",
-	"stat_busiest_nominations": "La catégorie la plus disputée des nominations !"
+	"stat_busiest_nominations": "La catégorie la plus disputée des nominations !",
+	"category_disclaimer": "Award décerné avec beaucoup de second degré"
 }
