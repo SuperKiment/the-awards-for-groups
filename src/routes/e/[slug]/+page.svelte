@@ -242,8 +242,8 @@
 	}
 	.category-description {
 		margin: 0;
-		font-size: 0.95rem;
-		opacity: 0.75;
+		font-size: 1.2rem;
+		opacity: 0.85;
 	}
 	.mine {
 		display: flex;
